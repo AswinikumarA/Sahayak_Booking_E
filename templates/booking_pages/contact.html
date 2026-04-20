@@ -1,0 +1,579 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Contact Us | Sahayak{% endblock %}
+
+{% block content %}
+
+<!-- Reusable Header -->
+{% include 'layout/page_header.html' with title="Contact Us" %}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --bg: #f4f6f8;
+        --surface: #ffffff;
+        --surface2: #eaf2fb;
+        --border: #d0e3f5;
+        --accent: #1e88e5;
+        --accent2: #1565c0;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --text: #1a1a2e;
+        --muted: #888888;
+        --font-head: 'Poppins', sans-serif;
+        --font-body: 'DM Sans', sans-serif;
+    }
+
+    body {
+        background: var(--bg);
+        font-family: var(--font-body);
+        color: var(--text);
+    }
+
+    /* Hero Section */
+    .contact-hero {
+        background: linear-gradient(135deg, #1e88e5 0%, #1565c0 60%, #0d47a1 100%);
+        padding: 80px 40px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .contact-hero h1 {
+        font-family: var(--font-head);
+        font-size: 3rem;
+        color: white;
+        margin-bottom: 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .contact-hero p {
+        font-size: 18px;
+        color: rgba(255, 255, 255, 0.9);
+        max-width: 700px;
+        margin: 0 auto;
+        line-height: 1.6;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Contact Container */
+    .contact-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 60px 40px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+    }
+
+    /* Contact Info Section */
+    .contact-info {
+        background: var(--surface);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border);
+    }
+
+    .section-header {
+        margin-bottom: 30px;
+    }
+
+    .section-header h2 {
+        font-family: var(--font-head);
+        font-size: 28px;
+        color: var(--accent);
+        margin-bottom: 15px;
+        position: relative;
+        display: inline-block;
+        padding-bottom: 15px;
+    }
+
+    .section-header h2::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 50px;
+        height: 3px;
+        background: var(--accent);
+        border-radius: 2px;
+    }
+
+    .section-header p {
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    /* Contact Details */
+    .contact-details {
+        margin: 30px 0;
+    }
+
+    .contact-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 25px;
+        padding: 15px;
+        background: var(--bg);
+        border-radius: 12px;
+        transition: all 0.3s;
+    }
+
+    .contact-item:hover {
+        transform: translateX(5px);
+        background: var(--surface2);
+    }
+
+    .contact-icon {
+        width: 45px;
+        height: 45px;
+        background: var(--surface);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: var(--accent);
+        flex-shrink: 0;
+    }
+
+    .contact-text h3 {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 5px;
+    }
+
+    .contact-text p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .contact-text a {
+        color: var(--accent);
+        text-decoration: none;
+    }
+
+    .contact-text a:hover {
+        text-decoration: underline;
+    }
+
+    /* Social Links */
+    .social-links {
+        margin-top: 30px;
+    }
+
+    .social-links h3 {
+        font-size: 18px;
+        margin-bottom: 15px;
+        color: var(--text);
+    }
+
+    .social-icons {
+        display: flex;
+        gap: 15px;
+    }
+
+    .social-icon {
+        width: 45px;
+        height: 45px;
+        background: var(--bg);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        color: var(--accent);
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+
+    .social-icon:hover {
+        background: var(--accent);
+        color: white;
+        transform: translateY(-3px);
+    }
+
+    /* Contact Form */
+    .contact-form {
+        background: var(--surface);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        font-size: 14px;
+        font-family: var(--font-body);
+        transition: all 0.3s;
+        background: var(--bg);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: var(--surface);
+        box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.1);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-family: var(--font-body);
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(30, 136, 229, 0.3);
+    }
+
+    /* Map Section */
+    .map-section {
+        padding: 0 40px 60px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .map-container {
+        background: var(--surface);
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .map-container iframe {
+        width: 100%;
+        height: 350px;
+        border: none;
+    }
+
+    /* FAQ Section */
+    .faq-section {
+        padding: 60px 40px;
+        background: var(--bg);
+        text-align: center;
+    }
+
+    .faq-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .faq-item {
+        background: var(--surface);
+        border-radius: 12px;
+        margin-bottom: 15px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+    }
+
+    .faq-question {
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--text);
+        transition: background 0.3s;
+    }
+
+    .faq-question:hover {
+        background: var(--surface2);
+    }
+
+    .faq-question .faq-icon {
+        font-size: 20px;
+        color: var(--accent);
+        transition: transform 0.3s;
+    }
+
+    .faq-question.active .faq-icon {
+        transform: rotate(45deg);
+    }
+
+    .faq-answer {
+        padding: 0 20px;
+        max-height: 0;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .faq-answer.show {
+        padding: 0 20px 20px;
+        max-height: 200px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .contact-hero h1 {
+            font-size: 2rem;
+        }
+
+        .contact-hero p {
+            font-size: 16px;
+        }
+
+        .contact-container {
+            grid-template-columns: 1fr;
+            padding: 40px 20px;
+            gap: 30px;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .map-section {
+            padding: 0 20px 40px;
+        }
+
+        .faq-section {
+            padding: 40px 20px;
+        }
+    }
+</style>
+
+
+<!-- Contact Container -->
+<div class="contact-container">
+    <!-- Contact Info -->
+    <div class="contact-info">
+        <div class="section-header">
+            <h2>Get in Touch</h2>
+            <p>Have questions? We're here to help. Reach out through any channel below.</p>
+        </div>
+
+        <div class="contact-details">
+            <div class="contact-item">
+                <div class="contact-icon">📍</div>
+                <div class="contact-text">
+                    <h3>Visit Us</h3>
+                    <p>Mumbai, Maharashtra, India</p>
+                </div>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-icon">📞</div>
+                <div class="contact-text">
+                    <h3>Call Us</h3>
+                    <p>+91 98765 43210</p>
+                    <p>+91 98765 43211 (24/7 Support)</p>
+                </div>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-icon">✉️</div>
+                <div class="contact-text">
+                    <h3>Email Us</h3>
+                    <p><a href="mailto:support@sahayak.com">support@sahayak.com</a></p>
+                    <p><a href="mailto:careers@sahayak.com">careers@sahayak.com</a></p>
+                </div>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-icon">⏰</div>
+                <div class="contact-text">
+                    <h3>Working Hours</h3>
+                    <p>Monday - Friday: 9:00 AM - 8:00 PM</p>
+                    <p>Saturday - Sunday: 10:00 AM - 6:00 PM</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="social-links">
+            <h3>Connect With Us</h3>
+            <div class="social-icons">
+                <a href="#" class="social-icon">📘</a>
+                <a href="#" class="social-icon">🐦</a>
+                <a href="#" class="social-icon">📸</a>
+                <a href="#" class="social-icon">🔗</a>
+                <a href="#" class="social-icon">💼</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Form -->
+    <div class="contact-form">
+        <div class="section-header">
+            <h2>Send a Message</h2>
+            <p>Fill out the form below and we'll get back to you within 24 hours.</p>
+        </div>
+
+        <form method="POST" action="/contact/" id="contactForm">
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" name="name" required placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label>Email Address *</label>
+                    <input type="email" name="email" required placeholder="Enter your email">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone" placeholder="Enter your phone number">
+                </div>
+                <div class="form-group">
+                    <label>Subject *</label>
+                    <select name="subject" required>
+                        <option value="">Select Subject</option>
+                        <option value="general">General Inquiry</option>
+                        <option value="booking">Booking Support</option>
+                        <option value="partner">Become a Partner</option>
+                        <option value="feedback">Feedback</option>
+                        <option value="complaint">Complaint</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Message *</label>
+                <textarea name="message" rows="5" required placeholder="Write your message here..."></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">Send Message →</button>
+        </form>
+    </div>
+</div>
+
+<!-- Map Section -->
+<section class="map-section">
+    <div class="map-container">
+        <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3770.3486782369414!2d72.87589831490115!3d19.08232378707473!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7c89b1e7c5b5f%3A0x2c7f5c8e5f8e5f8e!2sMumbai!5e0!3m2!1sen!2sin!4v1640000000000!5m2!1sen!2sin"
+            allowfullscreen="" loading="lazy">
+        </iframe>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="faq-section">
+    <div class="faq-container">
+        <div class="section-header">
+            <h2>Frequently Asked Questions</h2>
+            <p>Find quick answers to common questions</p>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFAQ(this)">
+                <span>How do I book a service?</span>
+                <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+                Booking a service is easy! Simply visit our Services page, select the service you need, choose your
+                preferred date and time, fill in your details, and confirm your booking. You'll receive a confirmation
+                message immediately.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFAQ(this)">
+                <span>Are the professionals verified?</span>
+                <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+                Yes! All our service professionals undergo a thorough verification process including background checks,
+                ID verification, and skill assessment before they can join our platform. Your safety and satisfaction
+                are our top priorities.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFAQ(this)">
+                <span>What is your cancellation policy?</span>
+                <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+                You can cancel your booking up to 2 hours before the scheduled time without any charges. Cancellations
+                made within 2 hours of the service may incur a small cancellation fee. Refunds are processed within 3-5
+                business days.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFAQ(this)">
+                <span>How can I become a service partner?</span>
+                <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+                Visit our "Become a Partner" page and fill out the application form. Our team will review your
+                application, verify your credentials, and contact you within 5-7 business days to guide you through the
+                onboarding process.
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function toggleFAQ(element) {
+        element.classList.toggle('active');
+        const answer = element.nextElementSibling;
+        answer.classList.toggle('show');
+    }
+
+    // Form submission handler
+    document.getElementById('contactForm')?.addEventListener('submit', function (e) {
+        e.preventDefault();
+        alert('Thank you for your message! We will get back to you soon.');
+        this.reset();
+    });
+</script>
+
+{% endblock %}

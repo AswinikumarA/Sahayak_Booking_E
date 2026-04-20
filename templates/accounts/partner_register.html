@@ -1,0 +1,1331 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Partner Registration | Sahayak{% endblock %}
+
+{% block content %}
+
+<style>
+    /* Main Container - Popup opens directly on page load */
+    .registration-container {
+        display: flex;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(5px);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+        padding: 0;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 24px;
+        width: 90%;
+        max-width: 950px;
+        height: 85vh;
+        max-height: 750px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        animation: slideUp 0.3s ease;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    @keyframes slideUp {
+        from {
+            transform: translateY(50px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    /* Fixed Header */
+    .form-header {
+        text-align: center;
+        background: #1e88e5;
+        padding: 16px 20px;
+        color: white;
+        border-radius: 24px 24px 0 0;
+        flex-shrink: 0;
+        position: relative;
+    }
+
+    .form-header h1 {
+        color: white;
+        font-size: 24px;
+        margin-bottom: 5px;
+    }
+
+    .form-header p {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 13px;
+    }
+
+    .close-popup-btn {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 24px;
+        cursor: pointer;
+        color: white;
+        transition: all 0.2s;
+        z-index: 10;
+    }
+
+    .close-popup-btn:hover {
+        color: #f39c12;
+        transform: rotate(90deg);
+    }
+
+    /* Tab Styles */
+    .partner-tabs {
+        display: flex;
+        background: #f0f4f8;
+        padding: 5px;
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .tab-btn {
+        flex: 1;
+        padding: 12px;
+        background: transparent;
+        border: none;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        border-radius: 12px;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: #666;
+    }
+
+    .tab-btn.active {
+        background: #1e88e5;
+        color: white;
+        box-shadow: 0 2px 8px rgba(30, 136, 229, 0.3);
+    }
+
+    .tab-btn i {
+        font-size: 18px;
+    }
+
+    /* Scrollable Content Area */
+    .form-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px 25px;
+    }
+
+    /* Custom Scrollbar */
+    .form-content::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .form-content::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .form-content::-webkit-scrollbar-thumb {
+        background: #1e88e5;
+        border-radius: 10px;
+    }
+
+    /* Fixed Footer */
+    .form-footer {
+        flex-shrink: 0;
+        padding: 15px 25px;
+        border-top: 1px solid #e0e0e0;
+        background: white;
+        border-radius: 0 0 24px 24px;
+    }
+
+    /* Form Sections */
+    .form-section {
+        display: none;
+    }
+
+    .form-section.active {
+        display: block;
+    }
+
+    .section-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1e88e5;
+        margin: 15px 0 10px;
+        padding-bottom: 5px;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    .section-title:first-of-type {
+        margin-top: 0;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 12px;
+    }
+
+    .form-group {
+        margin-bottom: 12px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #555;
+        margin-bottom: 4px;
+    }
+
+    .form-group label .required {
+        color: #ef4444;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1.5px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 13px;
+        transition: all 0.3s;
+        font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #1e88e5;
+        box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.1);
+    }
+
+    .form-group small {
+        display: block;
+        color: #888;
+        font-size: 10px;
+        margin-top: 3px;
+    }
+
+    .skills-grid,
+    .days-grid,
+    .cities-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 6px;
+    }
+
+    .skill-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    .skill-checkbox input {
+        width: 14px;
+        height: 14px;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-submit {
+        flex: 1;
+        padding: 10px;
+        background: linear-gradient(135deg, #1e88e5, #1565c0);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(30, 136, 229, 0.4);
+    }
+
+    .btn-cancel {
+        flex: 1;
+        padding: 10px;
+        background: #f0f0f0;
+        color: #666;
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-cancel:hover {
+        background: #e0e0e0;
+    }
+
+    .password-requirements {
+        background: #f8f9fa;
+        padding: 8px;
+        border-radius: 8px;
+        margin-top: 6px;
+        font-size: 11px;
+    }
+
+    .password-requirements ul {
+        margin-left: 18px;
+        margin-top: 4px;
+        margin-bottom: 0;
+    }
+
+    .password-requirements li {
+        margin-bottom: 2px;
+    }
+
+    .password-requirements .valid {
+        color: #22c55e;
+    }
+
+    .password-requirements .invalid {
+        color: #ef4444;
+    }
+
+    .designation-select {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1.5px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    /* Location extraction button */
+    .btn-extract {
+        background: linear-gradient(135deg, #1e88e5, #1565c0);
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.3s;
+        margin-top: 5px;
+    }
+
+    .btn-extract:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(30, 136, 229, 0.3);
+    }
+
+    .location-manual {
+        transition: all 0.3s;
+    }
+
+    .extracted-coords {
+        background: #e8f5e9;
+        padding: 8px;
+        border-radius: 6px;
+        margin-top: 8px;
+        font-size: 12px;
+        border-left: 3px solid #22c55e;
+    }
+
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .skills-grid,
+        .days-grid,
+        .cities-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .form-card {
+            width: 95%;
+            height: 85vh;
+        }
+
+        .form-content {
+            padding: 15px;
+        }
+
+        .form-footer {
+            padding: 12px 15px;
+        }
+
+        .tab-btn {
+            font-size: 12px;
+            padding: 10px;
+        }
+    }
+
+    /* Make Django messages appear above popup */
+    .messages {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 10000 !important;
+    }
+
+    .message {
+        z-index: 10001;
+    }
+</style>
+
+<!-- Popup Container -->
+<div class="registration-container" id="partnerRegisterPopup">
+    <div class="form-card">
+        <!-- Fixed Header -->
+        <div class="form-header">
+            <span class="close-popup-btn" onclick="closePartnerRegisterPopup()">&times;</span>
+            <h1>🤝 Become a Sahayak Partner</h1>
+            <p>Join our network of trusted service professionals</p>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="partner-tabs">
+            <button class="tab-btn active" id="soloTabBtn" onclick="switchPartnerType('solo')">
+                <i class="fas fa-user"></i> Solo Partner
+            </button>
+            <button class="tab-btn" id="corporateTabBtn" onclick="switchPartnerType('corporate')">
+                <i class="fas fa-building"></i> Corporate Partner
+            </button>
+        </div>
+
+        <!-- Scrollable Content -->
+        <div class="form-content">
+            <!-- ==================== SOLO PARTNER FORM ==================== -->
+            <div id="soloForm" class="form-section active">
+                <form method="POST" enctype="multipart/form-data" id="soloRegisterForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="partner_type" value="solo">
+
+                    <!-- Personal Information -->
+                    <div class="section-title">📋 Personal Information</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name <span class="required">*</span></label>
+                            <input type="text" name="full_name" id="soloFullName" required
+                                placeholder="Enter your full name">
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address <span class="required">*</span></label>
+                            <input type="email" name="email" id="soloEmail" required placeholder="your@email.com">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Phone Number <span class="required">*</span></label>
+                            <input type="tel" name="phone" id="soloPhone" required placeholder="10-digit mobile number">
+                        </div>
+                        <div class="form-group">
+                            <label>Date of Birth</label>
+                            <input type="date" name="dob" id="soloDob">
+                        </div>
+                    </div>
+
+                    <!-- Login Credentials -->
+                    <div class="section-title">🔐 Login Credentials</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Username <span class="required">*</span></label>
+                            <input type="text" name="username" id="soloUsername" required
+                                placeholder="Choose a username">
+                            <small>This will be your login ID</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address <span class="required">*</span></label>
+                            <input type="email" name="email" id="soloEmail2" required placeholder="your@email.com">
+                            <small>We'll send notifications to this email</small>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Password <span class="required">*</span></label>
+                            <input type="password" name="password" id="soloPassword" required
+                                placeholder="Create a password">
+                            <small>Minimum 8 characters</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password <span class="required">*</span></label>
+                            <input type="password" name="confirm_password" id="soloConfirmPassword" required
+                                placeholder="Confirm your password">
+                        </div>
+                    </div>
+                    <div class="password-requirements" id="soloPasswordRequirements">
+                        <strong>Password Requirements:</strong>
+                        <ul>
+                            <li id="soloLengthReq">✓ At least 8 characters</li>
+                            <li id="soloUpperReq">✓ At least one uppercase letter</li>
+                            <li id="soloLowerReq">✓ At least one lowercase letter</li>
+                            <li id="soloNumberReq">✓ At least one number</li>
+                        </ul>
+                    </div>
+
+                    <!-- Professional Information -->
+                    <div class="section-title">🔧 Professional Information</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Service Category <span class="required">*</span></label>
+                            <select name="service_category" id="soloServiceCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Electrician">⚡ Electrician</option>
+                                <option value="Plumber">💧 Plumber</option>
+                                <option value="Carpenter">🪚 Carpenter</option>
+                                <option value="Painter">🎨 Painter</option>
+                                <option value="Cleaner">🧹 Cleaner</option>
+                                <option value="AC Technician">❄️ AC Technician</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Experience (Years) <span class="required">*</span></label>
+                            <input type="number" name="experience" id="soloExperience" min="0" max="50" required
+                                placeholder="Years of experience">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Skills / Services Offered <span class="required">*</span></label>
+                        <div class="skills-grid" id="soloSkillsGrid"></div>
+                    </div>
+
+                    <!-- Location Address -->
+                    <div class="section-title">📍 Address</div>
+                    <div class="form-group">
+                        <label>Full Address <span class="required">*</span></label>
+                        <textarea name="address" id="soloAddress" rows="2" required
+                            placeholder="House number, street, area"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City <span class="required">*</span></label>
+                            <input type="text" name="city" id="soloCity" required placeholder="Your city">
+                        </div>
+                        <div class="form-group">
+                            <label>Service Radius (km)</label>
+                            <input type="number" name="service_radius" id="soloServiceRadius" value="10">
+                        </div>
+                    </div>
+
+                    <!-- Location Coordinates (Manual + Google Maps) -->
+                    <div class="section-title">🗺️ Location Coordinates (Optional)</div>
+                    <div class="form-group">
+                        <label>Location Entry Method</label>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="skill-checkbox">
+                                    <input type="radio" name="location_method_solo" value="manual" checked
+                                        onclick="toggleLocationMethod('solo', 'manual')">
+                                    Manual Entry
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label class="skill-checkbox">
+                                    <input type="radio" name="location_method_solo" value="google"
+                                        onclick="toggleLocationMethod('solo', 'google')">
+                                    Google Maps Link
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Entry Fields -->
+                    <div id="soloManualLocation" class="location-manual">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Latitude</label>
+                                <input type="text" name="latitude" id="soloLatitude" placeholder="e.g., 19.0760">
+                                <small>Example: 19.0760</small>
+                            </div>
+                            <div class="form-group">
+                                <label>Longitude</label>
+                                <input type="text" name="longitude" id="soloLongitude" placeholder="e.g., 72.8777">
+                                <small>Example: 72.8777</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Google Maps Link Entry -->
+                    <div id="soloGoogleLocation" style="display: none;">
+                        <div class="form-group">
+                            <label>Google Maps Link</label>
+                            <input type="text" id="soloGoogleLink" placeholder="Paste Google Maps URL here">
+                            <small>Paste the share link from Google Maps (contains @lat,lon)</small>
+                        </div>
+                        <div class="form-group">
+                            <button type="button" class="btn-extract" onclick="extractCoordinates('solo')">
+                                <i class="fas fa-map-marker-alt"></i> Extract Coordinates
+                            </button>
+                        </div>
+                        <div id="soloExtractedCoords" class="extracted-coords" style="display: none;">
+                            <strong>✓ Extracted Coordinates:</strong><br>
+                            Latitude: <span id="soloExtractedLat"></span><br>
+                            Longitude: <span id="soloExtractedLon"></span>
+                        </div>
+                    </div>
+
+                    <!-- Availability -->
+                    <div class="section-title">⏰ Availability</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Work Start Time</label>
+                            <input type="time" name="work_start" id="soloWorkStart" value="09:00">
+                        </div>
+                        <div class="form-group">
+                            <label>Work End Time</label>
+                            <input type="time" name="work_end" id="soloWorkEnd" value="18:00">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Working Days</label>
+                        <div class="days-grid">
+                            <label class="skill-checkbox"><input type="checkbox" name="working_days" value="mon">
+                                Monday</label>
+                            <label class="skill-checkbox"><input type="checkbox" name="working_days" value="tue">
+                                Tuesday</label>
+                            <label class="skill-checkbox"><input type="checkbox" name="working_days" value="wed">
+                                Wednesday</label>
+                            <label class="skill-checkbox"><input type="checkbox" name="working_days" value="thu">
+                                Thursday</label>
+                            <label class="skill-checkbox"><input type="checkbox" name="working_days" value="fri">
+                                Friday</label>
+                            <label class="skill-checkbox"><input type="checkbox" name="working_days" value="sat">
+                                Saturday</label>
+                            <label class="skill-checkbox"><input type="checkbox" name="working_days" value="sun">
+                                Sunday</label>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Maximum Jobs Per Day</label>
+                            <input type="number" name="max_jobs" id="soloMaxJobs" value="5">
+                        </div>
+                    </div>
+
+                    <!-- Pricing -->
+                    <div class="section-title">💰 Pricing</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Base Service Charge (₹)</label>
+                            <input type="number" name="base_charge" id="soloBaseCharge" placeholder="e.g., 299">
+                        </div>
+                        <div class="form-group">
+                            <label>Hourly Rate (₹)</label>
+                            <input type="number" name="hourly_rate" id="soloHourlyRate" placeholder="e.g., 150">
+                        </div>
+                    </div>
+
+                    <!-- Bank Details -->
+                    <div class="section-title">🏦 Bank Details</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Account Number</label>
+                            <input type="text" name="bank_account" id="soloBankAccount"
+                                placeholder="Bank account number">
+                        </div>
+                        <div class="form-group">
+                            <label>IFSC Code</label>
+                            <input type="text" name="ifsc" id="soloIfsc" placeholder="IFSC code">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>UPI ID</label>
+                        <input type="text" name="upi_id" id="soloUpiId" placeholder="your@upi">
+                    </div>
+
+                    <!-- Documents -->
+                    <div class="section-title">📎 Documents</div>
+                    <div class="form-group">
+                        <label>Profile Photo</label>
+                        <input type="file" name="profile_photo" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label>Aadhar Card</label>
+                        <input type="file" name="aadhar_card">
+                    </div>
+                    <div class="form-group">
+                        <label>PAN Card</label>
+                        <input type="file" name="pan_card">
+                    </div>
+
+                    <!-- Terms -->
+                    <div class="form-group">
+                        <label class="skill-checkbox">
+                            <input type="checkbox" id="soloTermsCheckbox" required> I agree to the <a href="#">Terms &
+                                Conditions</a>
+                        </label>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ==================== CORPORATE PARTNER FORM ==================== -->
+            <div id="corporateForm" class="form-section">
+                <form method="POST" enctype="multipart/form-data" id="corporateRegisterForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="partner_type" value="corporate">
+
+                    <!-- Company Information -->
+                    <div class="section-title">🏢 Company Information</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Company Name <span class="required">*</span></label>
+                            <input type="text" name="company_name" id="corpCompanyName" required
+                                placeholder="Legal business name">
+                        </div>
+                        <div class="form-group">
+                            <label>Company Email <span class="required">*</span></label>
+                            <input type="email" name="company_email" id="corpCompanyEmail" required
+                                placeholder="company@email.com">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Company Phone <span class="required">*</span></label>
+                            <input type="tel" name="company_phone" id="corpCompanyPhone" required
+                                placeholder="Business contact number">
+                        </div>
+                        <div class="form-group">
+                            <label>GST Number <span class="required">*</span></label>
+                            <input type="text" name="gst_number" id="corpGstNumber" required placeholder="GSTIN">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Company PAN <span class="required">*</span></label>
+                            <input type="text" name="company_pan" id="corpCompanyPan" required
+                                placeholder="Company PAN number">
+                        </div>
+                        <div class="form-group">
+                            <label>Year of Establishment</label>
+                            <input type="number" name="year_estd" id="corpYearEstd" placeholder="e.g., 2015">
+                        </div>
+                    </div>
+
+                    <!-- Authorized Person -->
+                    <div class="section-title">👤 Authorized Person</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Authorized Person Name <span class="required">*</span></label>
+                            <input type="text" name="auth_person_name" id="corpAuthName" required
+                                placeholder="Full name">
+                        </div>
+                        <div class="form-group">
+                            <label>Designation <span class="required">*</span></label>
+                            <select name="designation" id="corpDesignation" class="designation-select" required>
+                                <option value="">Select Designation</option>
+                                <option value="CEO">CEO / Managing Director</option>
+                                <option value="Director">Director</option>
+                                <option value="Manager">Manager</option>
+                                <option value="Authorized Signatory">Authorized Signatory</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Authorized Person Phone <span class="required">*</span></label>
+                            <input type="tel" name="auth_phone" id="corpAuthPhone" required
+                                placeholder="10-digit mobile number">
+                        </div>
+                        <div class="form-group">
+                            <label>Authorized Person Email <span class="required">*</span></label>
+                            <input type="email" name="auth_email" id="corpAuthEmail" required
+                                placeholder="auth@company.com">
+                        </div>
+                    </div>
+
+                    <!-- Login Credentials -->
+                    <div class="section-title">🔐 Login Credentials</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Username <span class="required">*</span></label>
+                            <input type="text" name="username" id="corpUsername" required
+                                placeholder="Choose company username">
+                            <small>This will be your company login ID</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address <span class="required">*</span></label>
+                            <input type="email" name="email" id="corpEmail2" required placeholder="company@email.com">
+                            <small>We'll send notifications to this email</small>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Password <span class="required">*</span></label>
+                            <input type="password" name="password" id="corpPassword" required
+                                placeholder="Create a password">
+                            <small>Minimum 8 characters</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password <span class="required">*</span></label>
+                            <input type="password" name="confirm_password" id="corpConfirmPassword" required
+                                placeholder="Confirm your password">
+                        </div>
+                    </div>
+                    <div class="password-requirements" id="corpPasswordRequirements">
+                        <strong>Password Requirements:</strong>
+                        <ul>
+                            <li id="corpLengthReq">✓ At least 8 characters</li>
+                            <li id="corpUpperReq">✓ At least one uppercase letter</li>
+                            <li id="corpLowerReq">✓ At least one lowercase letter</li>
+                            <li id="corpNumberReq">✓ At least one number</li>
+                        </ul>
+                    </div>
+
+                    <!-- Business Services -->
+                    <div class="section-title">🔧 Business Services</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Service Categories <span class="required">*</span></label>
+                            <select name="service_categories" id="corpServiceCategories" multiple size="4"
+                                style="height: auto;">
+                                <option value="Electrician">⚡ Electrician</option>
+                                <option value="Plumber">💧 Plumber</option>
+                                <option value="Carpenter">🪚 Carpenter</option>
+                                <option value="Painter">🎨 Painter</option>
+                                <option value="Cleaner">🧹 Cleaner</option>
+                                <option value="AC Technician">❄️ AC Technician</option>
+                                <option value="Appliance Repair">🔧 Appliance Repair</option>
+                            </select>
+                            <small>Hold Ctrl to select multiple</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Number of Employees <span class="required">*</span></label>
+                            <input type="number" name="employee_count" id="corpEmployeeCount" required
+                                placeholder="Total staff">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Business License Number</label>
+                            <input type="text" name="license_number" id="corpLicenseNumber"
+                                placeholder="License/Registration number">
+                        </div>
+                        <div class="form-group">
+                            <label>Service Areas <span class="required">*</span></label>
+                            <div class="cities-grid">
+                                <label class="skill-checkbox"><input type="checkbox" name="service_areas"
+                                        value="Mumbai"> Mumbai</label>
+                                <label class="skill-checkbox"><input type="checkbox" name="service_areas" value="Delhi">
+                                    Delhi</label>
+                                <label class="skill-checkbox"><input type="checkbox" name="service_areas"
+                                        value="Bangalore"> Bangalore</label>
+                                <label class="skill-checkbox"><input type="checkbox" name="service_areas"
+                                        value="Chennai"> Chennai</label>
+                                <label class="skill-checkbox"><input type="checkbox" name="service_areas"
+                                        value="Kolkata"> Kolkata</label>
+                                <label class="skill-checkbox"><input type="checkbox" name="service_areas"
+                                        value="Hyderabad"> Hyderabad</label>
+                                <label class="skill-checkbox"><input type="checkbox" name="service_areas" value="Pune">
+                                    Pune</label>
+                                <label class="skill-checkbox"><input type="checkbox" name="service_areas"
+                                        value="Ahmedabad"> Ahmedabad</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Business Location -->
+                    <div class="section-title">📍 Business Location</div>
+                    <div class="form-group">
+                        <label>Registered Office Address <span class="required">*</span></label>
+                        <textarea name="office_address" id="corpOfficeAddress" rows="2" required
+                            placeholder="Complete registered office address"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City <span class="required">*</span></label>
+                            <input type="text" name="city" id="corpCity" required placeholder="Head office city">
+                        </div>
+                        <div class="form-group">
+                            <label>Branch Locations</label>
+                            <input type="text" name="branches" id="corpBranches"
+                                placeholder="Other cities (comma separated)">
+                        </div>
+                    </div>
+
+                    <!-- Business Location Coordinates (Manual + Google Maps) -->
+                    <div class="section-title">🗺️ Business Location Coordinates (Optional)</div>
+                    <div class="form-group">
+                        <label>Location Entry Method</label>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="skill-checkbox">
+                                    <input type="radio" name="location_method_corp" value="manual" checked
+                                        onclick="toggleLocationMethod('corp', 'manual')">
+                                    Manual Entry
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label class="skill-checkbox">
+                                    <input type="radio" name="location_method_corp" value="google"
+                                        onclick="toggleLocationMethod('corp', 'google')">
+                                    Google Maps Link
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Entry Fields for Corporate -->
+                    <div id="corpManualLocation" class="location-manual">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Latitude</label>
+                                <input type="text" name="latitude" id="corpLatitude" placeholder="e.g., 19.0760">
+                                <small>Example: 19.0760</small>
+                            </div>
+                            <div class="form-group">
+                                <label>Longitude</label>
+                                <input type="text" name="longitude" id="corpLongitude" placeholder="e.g., 72.8777">
+                                <small>Example: 72.8777</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Google Maps Link Entry for Corporate -->
+                    <div id="corpGoogleLocation" style="display: none;">
+                        <div class="form-group">
+                            <label>Google Maps Link</label>
+                            <input type="text" id="corpGoogleLink" placeholder="Paste Google Maps URL here">
+                            <small>Paste the share link from Google Maps (contains @lat,lon)</small>
+                        </div>
+                        <div class="form-group">
+                            <button type="button" class="btn-extract" onclick="extractCoordinates('corp')">
+                                <i class="fas fa-map-marker-alt"></i> Extract Coordinates
+                            </button>
+                        </div>
+                        <div id="corpExtractedCoords" class="extracted-coords" style="display: none;">
+                            <strong>✓ Extracted Coordinates:</strong><br>
+                            Latitude: <span id="corpExtractedLat"></span><br>
+                            Longitude: <span id="corpExtractedLon"></span>
+                        </div>
+                    </div>
+
+                    <!-- Business Hours -->
+                    <div class="section-title">⏰ Business Hours</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Operating Start Time</label>
+                            <input type="time" name="work_start" id="corpWorkStart" value="09:00">
+                        </div>
+                        <div class="form-group">
+                            <label>Operating End Time</label>
+                            <input type="time" name="work_end" id="corpWorkEnd" value="18:00">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Working Days</label>
+                        <div class="days-grid">
+                            <label class="skill-checkbox"><input type="checkbox" name="working_days" value="mon">
+                                Monday</label>
+                            <label class="skill-checkbox"><input type="checkbox" name="working_days" value="tue">
+                                Tuesday</label>
+                            <label class="skill-checkbox"><input type="checkbox" name="working_days" value="wed">
+                                Wednesday</label>
+                            <label class="skill-checkbox"><input type="checkbox" name="working_days" value="thu">
+                                Thursday</label>
+                            <label class="skill-checkbox"><input type="checkbox" name="working_days" value="fri">
+                                Friday</label>
+                            <label class="skill-checkbox"><input type="checkbox" name="working_days" value="sat">
+                                Saturday</label>
+                            <label class="skill-checkbox"><input type="checkbox" name="working_days" value="sun">
+                                Sunday</label>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Available Staff Count</label>
+                            <input type="number" name="available_staff" id="corpAvailableStaff" value="5"
+                                placeholder="How many staff available">
+                        </div>
+                    </div>
+
+                    <!-- Pricing -->
+                    <div class="section-title">💰 Pricing</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Base Service Charge (₹)</label>
+                            <input type="number" name="base_charge" id="corpBaseCharge" placeholder="e.g., 299">
+                        </div>
+                        <div class="form-group">
+                            <label>Bulk Booking Discount (%)</label>
+                            <input type="number" name="bulk_discount" id="corpBulkDiscount" placeholder="e.g., 10">
+                        </div>
+                    </div>
+
+                    <!-- Bank Details -->
+                    <div class="section-title">🏦 Business Bank Details</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Account Holder Name</label>
+                            <input type="text" name="account_holder" id="corpAccountHolder"
+                                placeholder="Company name as per bank">
+                        </div>
+                        <div class="form-group">
+                            <label>Business Account Number</label>
+                            <input type="text" name="bank_account" id="corpBankAccount"
+                                placeholder="Bank account number">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>IFSC Code</label>
+                            <input type="text" name="ifsc" id="corpIfsc" placeholder="IFSC code">
+                        </div>
+                        <div class="form-group">
+                            <label>Business UPI ID</label>
+                            <input type="text" name="upi_id" id="corpUpiId" placeholder="business@upi">
+                        </div>
+                    </div>
+
+                    <!-- Documents -->
+                    <div class="section-title">📎 Business Documents</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Company Logo</label>
+                            <input type="file" name="company_logo" accept="image/*">
+                        </div>
+                        <div class="form-group">
+                            <label>GST Certificate</label>
+                            <input type="file" name="gst_certificate">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Company PAN Card</label>
+                            <input type="file" name="company_pan_file">
+                        </div>
+                        <div class="form-group">
+                            <label>Incorporation Certificate</label>
+                            <input type="file" name="incorporation_cert">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Authorized Person ID Proof</label>
+                        <input type="file" name="auth_id_proof">
+                    </div>
+
+                    <!-- Terms -->
+                    <div class="form-group">
+                        <label class="skill-checkbox">
+                            <input type="checkbox" id="corpTermsCheckbox" required> I agree to the <a href="#">Terms &
+                                Conditions</a>
+                        </label>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Fixed Footer -->
+        <div class="form-footer">
+            <div class="button-group">
+                <button type="button" class="btn-cancel" onclick="closePartnerRegisterPopup()">Cancel</button>
+                <button type="submit" class="btn-submit" id="submitBtn" form="soloRegisterForm">Submit Application
+                    →</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Skills mapping for solo partner
+    const skillsMapping = {
+        'Electrician': ['Fan Repair', 'Light Installation', 'Wiring', 'Switch Replacement', 'MCB Repair', 'Geyser Repair'],
+        'Plumber': ['Tap Repair', 'Pipe Leakage', 'Drain Cleaning', 'Bathroom Fitting', 'Water Heater'],
+        'Carpenter': ['Door Repair', 'Furniture Assembly', 'Cabinet Repair', 'Wood Polishing', 'Window Repair'],
+        'Painter': ['Wall Painting', 'Texture Painting', 'Waterproofing', 'Furniture Painting'],
+        'Cleaner': ['Deep Cleaning', 'Bathroom Cleaning', 'Kitchen Cleaning', 'Sofa Cleaning'],
+        'AC Technician': ['AC Service', 'Gas Refill', 'AC Repair', 'Installation']
+    };
+
+    let currentPartnerType = 'solo';
+
+    // Switch between Solo and Corporate forms
+    function switchPartnerType(type) {
+        currentPartnerType = type;
+
+        document.getElementById('soloTabBtn').classList.toggle('active', type === 'solo');
+        document.getElementById('corporateTabBtn').classList.toggle('active', type === 'corporate');
+        document.getElementById('soloForm').classList.toggle('active', type === 'solo');
+        document.getElementById('corporateForm').classList.toggle('active', type === 'corporate');
+
+        const submitBtn = document.getElementById('submitBtn');
+        if (type === 'solo') {
+            submitBtn.setAttribute('form', 'soloRegisterForm');
+        } else {
+            submitBtn.setAttribute('form', 'corporateRegisterForm');
+        }
+    }
+
+    // Close Popup
+    function closePartnerRegisterPopup() {
+        window.location.href = '/';
+    }
+
+    // Update solo skills
+    function updateSoloSkills() {
+        const category = document.getElementById('soloServiceCategory').value;
+        const grid = document.getElementById('soloSkillsGrid');
+
+        if (!category || !skillsMapping[category]) {
+            grid.innerHTML = '<p>Select category to see skills</p>';
+            return;
+        }
+
+        grid.innerHTML = '';
+        skillsMapping[category].forEach(skill => {
+            grid.innerHTML += `<label class="skill-checkbox"><input type="checkbox" name="skills" value="${skill}"> ${skill}</label>`;
+        });
+    }
+
+    // ==================== LOCATION FUNCTIONS ====================
+
+    // Toggle between manual and Google Maps location entry
+    function toggleLocationMethod(type, method) {
+        if (type === 'solo') {
+            if (method === 'manual') {
+                document.getElementById('soloManualLocation').style.display = 'block';
+                document.getElementById('soloGoogleLocation').style.display = 'none';
+            } else {
+                document.getElementById('soloManualLocation').style.display = 'none';
+                document.getElementById('soloGoogleLocation').style.display = 'block';
+            }
+        } else if (type === 'corp') {
+            if (method === 'manual') {
+                document.getElementById('corpManualLocation').style.display = 'block';
+                document.getElementById('corpGoogleLocation').style.display = 'none';
+            } else {
+                document.getElementById('corpManualLocation').style.display = 'none';
+                document.getElementById('corpGoogleLocation').style.display = 'block';
+            }
+        }
+    }
+
+    // Extract coordinates from Google Maps URL
+    function extractCoordinates(type) {
+        let googleLink;
+        if (type === 'solo') {
+            googleLink = document.getElementById('soloGoogleLink').value;
+        } else {
+            googleLink = document.getElementById('corpGoogleLink').value;
+        }
+
+        if (!googleLink) {
+            alert('Please paste a Google Maps link first');
+            return;
+        }
+
+        // Extract coordinates from Google Maps URL
+        // Pattern matches @lat,lon or /@lat,lon
+        const coordPattern = /@(-?\d+\.\d+),(-?\d+\.\d+)/;
+        const match = googleLink.match(coordPattern);
+
+        if (match) {
+            const lat = match[1];
+            const lon = match[2];
+
+            if (type === 'solo') {
+                document.getElementById('soloLatitude').value = lat;
+                document.getElementById('soloLongitude').value = lon;
+                document.getElementById('soloExtractedLat').innerText = lat;
+                document.getElementById('soloExtractedLon').innerText = lon;
+                document.getElementById('soloExtractedCoords').style.display = 'block';
+
+                // Switch to manual mode and show the filled fields
+                document.querySelector('input[name="location_method_solo"][value="manual"]').checked = true;
+                toggleLocationMethod('solo', 'manual');
+            } else {
+                document.getElementById('corpLatitude').value = lat;
+                document.getElementById('corpLongitude').value = lon;
+                document.getElementById('corpExtractedLat').innerText = lat;
+                document.getElementById('corpExtractedLon').innerText = lon;
+                document.getElementById('corpExtractedCoords').style.display = 'block';
+
+                document.querySelector('input[name="location_method_corp"][value="manual"]').checked = true;
+                toggleLocationMethod('corp', 'manual');
+            }
+
+            // Flash green to confirm
+            const coordsDiv = document.getElementById(type + 'ExtractedCoords');
+            coordsDiv.style.backgroundColor = '#c8e6c9';
+            setTimeout(() => {
+                coordsDiv.style.backgroundColor = '#e8f5e9';
+            }, 1000);
+
+        } else {
+            alert('Could not extract coordinates from this Google Maps link.\n\nPlease make sure the URL contains coordinates in format @lat,lon\n\nExample: https://www.google.com/maps/place/@19.0760,72.8777,15z');
+        }
+    }
+
+    // Solo Password validation
+    function validateSoloPassword() {
+        const password = document.getElementById('soloPassword').value;
+        const lengthReq = document.getElementById('soloLengthReq');
+        const upperReq = document.getElementById('soloUpperReq');
+        const lowerReq = document.getElementById('soloLowerReq');
+        const numberReq = document.getElementById('soloNumberReq');
+
+        const hasLength = password.length >= 8;
+        const hasUpper = /[A-Z]/.test(password);
+        const hasLower = /[a-z]/.test(password);
+        const hasNumber = /[0-9]/.test(password);
+
+        if (lengthReq) lengthReq.style.color = hasLength ? '#22c55e' : '#ef4444';
+        if (upperReq) upperReq.style.color = hasUpper ? '#22c55e' : '#ef4444';
+        if (lowerReq) lowerReq.style.color = hasLower ? '#22c55e' : '#ef4444';
+        if (numberReq) numberReq.style.color = hasNumber ? '#22c55e' : '#ef4444';
+
+        return hasLength && hasUpper && hasLower && hasNumber;
+    }
+
+    // Corporate Password validation
+    function validateCorpPassword() {
+        const password = document.getElementById('corpPassword').value;
+        const lengthReq = document.getElementById('corpLengthReq');
+        const upperReq = document.getElementById('corpUpperReq');
+        const lowerReq = document.getElementById('corpLowerReq');
+        const numberReq = document.getElementById('corpNumberReq');
+
+        const hasLength = password.length >= 8;
+        const hasUpper = /[A-Z]/.test(password);
+        const hasLower = /[a-z]/.test(password);
+        const hasNumber = /[0-9]/.test(password);
+
+        if (lengthReq) lengthReq.style.color = hasLength ? '#22c55e' : '#ef4444';
+        if (upperReq) upperReq.style.color = hasUpper ? '#22c55e' : '#ef4444';
+        if (lowerReq) lowerReq.style.color = hasLower ? '#22c55e' : '#ef4444';
+        if (numberReq) numberReq.style.color = hasNumber ? '#22c55e' : '#ef4444';
+
+        return hasLength && hasUpper && hasLower && hasNumber;
+    }
+
+    // Solo Form validation
+    document.getElementById('soloRegisterForm').addEventListener('submit', function (e) {
+        const password = document.getElementById('soloPassword').value;
+        const confirm = document.getElementById('soloConfirmPassword').value;
+        const terms = document.getElementById('soloTermsCheckbox').checked;
+        const username = document.getElementById('soloUsername').value;
+        const email = document.getElementById('soloEmail').value;
+        const phone = document.getElementById('soloPhone').value;
+
+        if (username.length < 3) {
+            e.preventDefault();
+            alert('Username must be at least 3 characters long!');
+            return false;
+        }
+        if (!email.includes('@') || !email.includes('.')) {
+            e.preventDefault();
+            alert('Please enter a valid email address!');
+            return false;
+        }
+        if (!/^\d{10}$/.test(phone)) {
+            e.preventDefault();
+            alert('Please enter a valid 10-digit phone number!');
+            return false;
+        }
+        if (password !== confirm) {
+            e.preventDefault();
+            alert('Passwords do not match!');
+            return false;
+        }
+        if (!validateSoloPassword()) {
+            e.preventDefault();
+            alert('Please meet all password requirements!');
+            return false;
+        }
+        if (!terms) {
+            e.preventDefault();
+            alert('Please accept the Terms & Conditions');
+            return false;
+        }
+    });
+
+    // Corporate Form validation
+    document.getElementById('corporateRegisterForm').addEventListener('submit', function (e) {
+        const password = document.getElementById('corpPassword').value;
+        const confirm = document.getElementById('corpConfirmPassword').value;
+        const terms = document.getElementById('corpTermsCheckbox').checked;
+        const username = document.getElementById('corpUsername').value;
+        const email = document.getElementById('corpCompanyEmail').value;
+        const phone = document.getElementById('corpCompanyPhone').value;
+
+        if (username.length < 3) {
+            e.preventDefault();
+            alert('Username must be at least 3 characters long!');
+            return false;
+        }
+        if (!email.includes('@') || !email.includes('.')) {
+            e.preventDefault();
+            alert('Please enter a valid company email address!');
+            return false;
+        }
+        if (!/^\d{10}$/.test(phone)) {
+            e.preventDefault();
+            alert('Please enter a valid 10-digit phone number!');
+            return false;
+        }
+        if (password !== confirm) {
+            e.preventDefault();
+            alert('Passwords do not match!');
+            return false;
+        }
+        if (!validateCorpPassword()) {
+            e.preventDefault();
+            alert('Please meet all password requirements!');
+            return false;
+        }
+        if (!terms) {
+            e.preventDefault();
+            alert('Please accept the Terms & Conditions');
+            return false;
+        }
+    });
+
+    // Event listeners
+    document.getElementById('soloPassword').addEventListener('keyup', validateSoloPassword);
+    document.getElementById('corpPassword').addEventListener('keyup', validateCorpPassword);
+    document.getElementById('soloServiceCategory').addEventListener('change', updateSoloSkills);
+
+    document.getElementById('soloPhone').addEventListener('input', function (e) {
+        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+    });
+
+    document.getElementById('corpCompanyPhone').addEventListener('input', function (e) {
+        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+    });
+
+    document.getElementById('corpAuthPhone').addEventListener('input', function (e) {
+        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+    });
+
+    // No outside click close - prevents accidental data loss
+    // window.onclick is intentionally not defined
+
+    // Initialize skills on page load
+    updateSoloSkills();
+</script>
+
+{% endblock %}

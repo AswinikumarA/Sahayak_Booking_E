@@ -1,0 +1,742 @@
+{% load static %}
+
+<style>
+    /* Login Popup Modal Styles */
+    .login-modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(5px);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .login-modal.open {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    .login-modal-content {
+        background: white;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 420px;
+        max-height: 85vh;
+        overflow-y: auto;
+        position: relative;
+        animation: slideUp 0.3s ease;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    @keyframes slideUp {
+        from {
+            transform: translateY(50px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .login-modal-content::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .login-modal-content::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .login-modal-content::-webkit-scrollbar-thumb {
+        background: #1e88e5;
+        border-radius: 10px;
+    }
+
+    /* Close Button */
+    .close-login-modal {
+        position: absolute;
+        right: 15px;
+        top: 15px;
+        font-size: 24px;
+        cursor: pointer;
+        color: #999;
+        transition: transform 0.2s, color 0.2s;
+        z-index: 10;
+    }
+
+    .close-login-modal:hover {
+        transform: rotate(90deg);
+        color: #1e88e5;
+    }
+
+    /* Logo Section */
+    .login-logo {
+        text-align: center;
+        padding: 15px 30px 0px 30px;
+    }
+
+    .login-logo img {
+        height: 50px;
+        object-fit: contain;
+    }
+
+    /* Heading Section */
+    .login-heading {
+        text-align: center;
+        padding: 0 30px 5px 30px;
+    }
+
+    .login-heading h2 {
+        color: #1e88e5;
+        margin: 0;
+        font-size: 22px;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .login-heading p {
+        color: #666;
+        margin: 2px 0 0;
+        font-size: 13px;
+    }
+
+    /* Form Body */
+    .login-modal-body {
+        padding: 5px 25px 20px 25px;
+    }
+
+    /* Form Groups - Fixed Icon Positioning */
+    .form-group {
+        margin-bottom: 12px;
+        position: relative;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #555;
+        margin-bottom: 4px;
+    }
+
+    .input-icon {
+        position: relative;
+        width: 100%;
+    }
+
+    .input-icon i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
+        font-size: 14px;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .input-icon input {
+        width: 100%;
+        padding: 10px 10px 10px 38px;
+        border: 1.5px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 13px;
+        font-family: 'DM Sans', sans-serif;
+        transition: all 0.3s;
+        background: white;
+        box-sizing: border-box;
+    }
+
+    .input-icon input:focus {
+        outline: none;
+        border-color: #1e88e5;
+        box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.1);
+    }
+
+    /* Password Toggle */
+    .password-toggle {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #999;
+        font-size: 14px;
+        z-index: 2;
+        background: transparent;
+        padding: 0;
+        line-height: 1;
+    }
+
+    /* Options Row */
+    .login-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        font-size: 12px;
+    }
+
+    .remember-me {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+    }
+
+    .remember-me input {
+        width: 14px;
+        height: 14px;
+        cursor: pointer;
+        margin: 0;
+    }
+
+    .forgot-link {
+        color: #1e88e5;
+        text-decoration: none;
+        font-size: 12px;
+    }
+
+    .forgot-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Login Button */
+    .login-btn-submit {
+        width: 100%;
+        padding: 10px;
+        background: linear-gradient(135deg, #1e88e5, #1565c0);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-family: 'Poppins', sans-serif;
+        margin-bottom: 12px;
+    }
+
+    .login-btn-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(30, 136, 229, 0.3);
+    }
+
+    /* Divider */
+    .login-divider {
+        text-align: center;
+        position: relative;
+        margin: 12px 0;
+    }
+
+    .login-divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: #e0e0e0;
+    }
+
+    .login-divider span {
+        background: white;
+        padding: 0 12px;
+        position: relative;
+        color: #999;
+        font-size: 12px;
+    }
+
+    /* Social Login */
+    .social-login {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .social-btn {
+        flex: 1;
+        padding: 8px;
+        border: 1.5px solid #e0e0e0;
+        border-radius: 8px;
+        background: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+    .social-btn:hover {
+        background: #f5f5f5;
+        border-color: #1e88e5;
+    }
+
+    /* Register Link */
+    .register-link {
+        text-align: center;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #e0e0e0;
+        font-size: 12px;
+        color: #666;
+    }
+
+    .register-link a {
+        color: #1e88e5;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .register-link a:hover {
+        text-decoration: underline;
+    }
+
+    /* Error/Success Messages */
+    .error-message,
+    .success-message {
+        padding: 8px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        margin-bottom: 10px;
+        display: none;
+    }
+
+    .error-message.show,
+    .success-message.show {
+        display: block;
+    }
+
+    .error-message {
+        background: #fee;
+        color: #c62828;
+        border-left: 3px solid #c62828;
+    }
+
+    .success-message {
+        background: #e8f5e9;
+        color: #2e7d32;
+        border-left: 3px solid #2e7d32;
+    }
+
+    /* Loading State */
+    .loading {
+        display: none;
+        text-align: center;
+        margin-top: 5px;
+        font-size: 12px;
+        color: #1e88e5;
+    }
+
+    .loading.show {
+        display: block;
+    }
+
+    .loading-spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid #e0e0e0;
+        border-top-color: #1e88e5;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        display: inline-block;
+        margin-right: 6px;
+        vertical-align: middle;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Forgot Password Modal */
+    .forgot-modal {
+        display: none;
+        position: fixed;
+        z-index: 2100;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(5px);
+    }
+
+    .forgot-modal.open {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .forgot-modal-content {
+        background: white;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 380px;
+        padding: 25px;
+        text-align: center;
+        animation: slideUp 0.3s ease;
+    }
+
+    .forgot-modal-content h3 {
+        font-size: 20px;
+        color: #1e88e5;
+        margin-bottom: 12px;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .forgot-modal-content p {
+        color: #666;
+        margin-bottom: 15px;
+        font-size: 13px;
+    }
+
+    .forgot-modal-content input {
+        width: 100%;
+        padding: 10px;
+        border: 1.5px solid #e0e0e0;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-size: 13px;
+        box-sizing: border-box;
+    }
+
+    .forgot-modal-content input:focus {
+        outline: none;
+        border-color: #1e88e5;
+    }
+
+    .forgot-buttons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .forgot-buttons button {
+        flex: 1;
+        padding: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.3s;
+    }
+
+    .forgot-submit {
+        background: #1e88e5;
+        color: white;
+        border: none;
+    }
+
+    .forgot-submit:hover {
+        background: #1565c0;
+    }
+
+    .forgot-cancel {
+        background: #f0f0f0;
+        border: none;
+        color: #666;
+    }
+
+    .forgot-cancel:hover {
+        background: #e0e0e0;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+        .login-modal-body {
+            padding: 5px 20px 15px 20px;
+        }
+
+        .login-logo {
+            padding: 10px 20px 0px 20px;
+        }
+
+        .login-logo img {
+            height: 45px;
+        }
+
+        .login-heading h2 {
+            font-size: 20px;
+        }
+
+        .login-heading p {
+            font-size: 12px;
+        }
+
+        .login-btn-submit {
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .input-icon input {
+            padding: 8px 8px 8px 35px;
+            font-size: 12px;
+        }
+    }
+</style>
+
+<!-- Login Modal -->
+<div id="loginModal" class="login-modal">
+    <div class="login-modal-content">
+        <!-- Close Button -->
+        <span class="close-login-modal" onclick="closeLoginModal()">&times;</span>
+
+        <!-- Logo Section -->
+        <div class="login-logo">
+            <img src="{% static 'icon/navbar_logo.png' %}" alt="Sahayak Logo">
+        </div>
+
+        <!-- Heading Section -->
+        <div class="login-heading">
+            <h2>Welcome Back!</h2>
+            <p>Login to your account</p>
+        </div>
+
+        <!-- Form Body -->
+        <div class="login-modal-body">
+            <!-- Error Message -->
+            <div id="loginError" class="error-message"></div>
+            <!-- Success Message -->
+            <div id="loginSuccess" class="success-message"></div>
+
+            <form id="loginForm" method="POST">
+                {% csrf_token %}
+                <!-- Email/Phone Field -->
+                <div class="form-group">
+                    <label>📧 Email or Phone Number *</label>
+                    <div class="input-icon">
+                        <i></i>
+                        <input type="text" id="loginEmail" name="email" placeholder="Enter your email or phone number"
+                            required>
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label>🔒 Password *</label>
+                    <div class="input-icon">
+                        <i></i>
+                        <input type="password" id="loginPassword" name="password" placeholder="Enter your password"
+                            required>
+                        <span class="password-toggle" onclick="togglePassword('loginPassword')">👁️</span>
+                    </div>
+                </div>
+
+                <!-- Options -->
+                <div class="login-options">
+                    <label class="remember-me">
+                        <input type="checkbox" name="remember"> Remember me
+                    </label>
+                    <a href="#" class="forgot-link" onclick="openForgotModal(); return false;">Forgot Password?</a>
+                </div>
+
+                <!-- Login Button -->
+                <button type="submit" class="login-btn-submit">Login →</button>
+
+                <!-- Loading -->
+                <div id="loginLoading" class="loading">
+                    <span class="loading-spinner"></span> Logging in...
+                </div>
+
+                <!-- Divider -->
+                <div class="login-divider">
+                    <span>Or continue with</span>
+                </div>
+
+                <!-- Social Login -->
+                <div class="social-login">
+                    <button type="button" class="social-btn google" onclick="socialLogin('google')">
+                        🅶 Google
+                    </button>
+                    <button type="button" class="social-btn facebook" onclick="socialLogin('facebook')">
+                        𝕗 Facebook
+                    </button>
+                </div>
+
+                <!-- Register Link -->
+                <div class="register-link">
+                    Don't have an account? <a href="#"
+                        onclick="closeLoginModal(); openRegisterModal(); return false;">Sign up now</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div id="forgotModal" class="forgot-modal">
+    <div class="forgot-modal-content">
+        <h3>🔐 Reset Password</h3>
+        <p>Enter your email address and we'll send you a link to reset your password.</p>
+        <input type="email" id="resetEmail" placeholder="Enter your email address">
+        <div class="forgot-buttons">
+            <button class="forgot-cancel" onclick="closeForgotModal()">Cancel</button>
+            <button class="forgot-submit" onclick="sendResetLink()">Send Reset Link</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Open Login Modal
+    function openLoginModal() {
+        document.getElementById('loginModal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+        document.getElementById('loginError').classList.remove('show');
+        document.getElementById('loginSuccess').classList.remove('show');
+    }
+
+    // Close Login Modal
+    function closeLoginModal() {
+        document.getElementById('loginModal').classList.remove('open');
+        document.body.style.overflow = '';
+        document.getElementById('loginForm').reset();
+    }
+
+    // Toggle Password Visibility
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        const toggle = field.nextElementSibling;
+        if (field.type === 'password') {
+            field.type = 'text';
+            toggle.innerHTML = '🙈';
+        } else {
+            field.type = 'password';
+            toggle.innerHTML = '👁️';
+        }
+    }
+
+    // Forgot Password Modal
+    function openForgotModal() {
+        document.getElementById('forgotModal').classList.add('open');
+    }
+
+    function closeForgotModal() {
+        document.getElementById('forgotModal').classList.remove('open');
+        document.getElementById('resetEmail').value = '';
+    }
+
+    function sendResetLink() {
+        const email = document.getElementById('resetEmail').value;
+        if (!email) {
+            alert('Please enter your email address');
+            return;
+        }
+        alert(`Password reset link sent to ${email}!`);
+        closeForgotModal();
+    }
+
+    function socialLogin(provider) {
+        alert(`Login with ${provider} coming soon!`);
+    }
+
+    // Get CSRF Token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Handle Login Form Submission
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+
+        if (!email || !password) {
+            const errorDiv = document.getElementById('loginError');
+            errorDiv.textContent = 'Please enter email and password';
+            errorDiv.classList.add('show');
+            setTimeout(() => errorDiv.classList.remove('show'), 3000);
+            return;
+        }
+
+        const submitBtn = document.querySelector('.login-btn-submit');
+        const loading = document.getElementById('loginLoading');
+        const errorDiv = document.getElementById('loginError');
+        const successDiv = document.getElementById('loginSuccess');
+
+        submitBtn.style.display = 'none';
+        loading.classList.add('show');
+        errorDiv.classList.remove('show');
+        successDiv.classList.remove('show');
+
+        try {
+            const response = await fetch('/accounts/api/login/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                successDiv.textContent = 'Login successful! Redirecting...';
+                successDiv.classList.add('show');
+
+                localStorage.setItem('user', JSON.stringify(data.user));
+
+                setTimeout(() => {
+                    closeLoginModal();
+                    window.location.reload();
+                }, 1500);
+            } else {
+                const errorMsg = typeof data.errors === 'string' ? data.errors : 'Invalid email or password';
+                errorDiv.textContent = errorMsg;
+                errorDiv.classList.add('show');
+                submitBtn.style.display = 'block';
+                loading.classList.remove('show');
+            }
+        } catch (error) {
+            console.error('Login error:', error);
+            errorDiv.textContent = 'Network error. Please try again.';
+            errorDiv.classList.add('show');
+            submitBtn.style.display = 'block';
+            loading.classList.remove('show');
+        }
+    });
+
+    // Close modal on outside click
+    window.onclick = function (event) {
+        const loginModal = document.getElementById('loginModal');
+        const forgotModal = document.getElementById('forgotModal');
+        if (event.target === loginModal) {
+            closeLoginModal();
+        }
+        if (event.target === forgotModal) {
+            closeForgotModal();
+        }
+    }
+</script>

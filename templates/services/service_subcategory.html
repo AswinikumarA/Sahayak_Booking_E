@@ -1,0 +1,681 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% load base64_filters %}
+
+{% block title %}{{ category_display }} Services | Sahayak{% endblock %}
+
+{% block content %}
+<!-- Reusable Page Header -->
+{% include 'layout/page_header.html' with title=category_display|add:" Services" %}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --bg: #f4f6f8;
+        --surface: #ffffff;
+        --surface2: #eaf2fb;
+        --border: #d0e3f5;
+        --accent: #1e88e5;
+        --accent2: #1565c0;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --text: #1a1a2e;
+        --muted: #888888;
+        --font-head: 'Poppins', sans-serif;
+        --font-body: 'DM Sans', sans-serif;
+    }
+
+    body {
+        background: var(--bg);
+        font-family: var(--font-body);
+        color: var(--text);
+    }
+
+    /* ===== FILTER BAR (Sticky below navbar) ===== */
+    .filter-section {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 16px 40px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        box-shadow: 0 2px 8px rgba(30, 136, 229, 0.06);
+        position: sticky;
+        top: 100px;
+        z-index: 99;
+    }
+
+    .filter-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+
+    .filter-chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        flex: 1;
+    }
+
+    .filter-chip {
+        padding: 7px 16px;
+        border-radius: 30px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1.5px solid var(--border);
+        background: var(--bg);
+        color: var(--muted);
+        font-family: var(--font-body);
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+
+    .filter-chip:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--surface2);
+    }
+
+    .filter-chip.active {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+        box-shadow: 0 3px 10px rgba(30, 136, 229, 0.3);
+    }
+
+    .filter-search-wrap {
+        position: relative;
+        min-width: 320px;
+        flex-shrink: 0;
+    }
+
+    .filter-search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 14px;
+        color: #bbb;
+        pointer-events: none;
+    }
+
+    .filter-search-input {
+        width: 100%;
+        padding: 8px 12px 8px 34px;
+        border: 1.5px solid var(--border);
+        border-radius: 9px;
+        font-size: 13px;
+        font-family: var(--font-body);
+        outline: none;
+        background: var(--bg);
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .filter-search-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.1);
+        background: white;
+    }
+
+    .filter-sort {
+        padding: 8px 16px;
+        border: 1.5px solid var(--border);
+        border-radius: 9px;
+        font-size: 13px;
+        font-family: var(--font-body);
+        outline: none;
+        background: var(--bg);
+        color: var(--text);
+        cursor: pointer;
+        transition: border-color 0.2s;
+    }
+
+    .filter-sort:focus {
+        border-color: var(--accent);
+    }
+
+    /* Back Button - Right Aligned */
+    .back-button-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px 40px 0 40px;
+        text-align: right;
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--accent);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 8px 16px;
+        border: 1.5px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        transition: all 0.2s;
+    }
+
+    .back-button:hover {
+        background: var(--surface2);
+        border-color: var(--accent);
+        transform: translateX(3px);
+    }
+
+    /* ===== MAIN CONTENT AREA ===== */
+    .services-main {
+        padding: 32px 40px 60px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Results count */
+    .results-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .results-count {
+        font-size: 14px;
+        color: var(--muted);
+    }
+
+    .results-count strong {
+        color: var(--accent);
+    }
+
+    /* View toggle */
+    .view-toggle {
+        display: flex;
+        gap: 4px;
+        background: var(--surface2);
+        border-radius: 8px;
+        padding: 4px;
+        border: 1px solid var(--border);
+    }
+
+    .view-btn {
+        padding: 5px 10px;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        font-size: 16px;
+        transition: 0.2s;
+        color: var(--muted);
+    }
+
+    .view-btn.active {
+        background: white;
+        color: var(--accent);
+        box-shadow: 0 1px 4px rgba(30, 136, 229, 0.15);
+    }
+
+    /* ===== SERVICE CARDS GRID ===== */
+    .services-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .services-grid.grid-view {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+    }
+
+    /* ===== LIST CARD ===== */
+    .service-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(30, 136, 229, 0.06);
+        transition: transform 0.25s, box-shadow 0.25s, border-color 0.2s;
+        display: flex;
+        position: relative;
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .service-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(30, 136, 229, 0.15);
+        border-color: var(--accent);
+    }
+
+    .service-card::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(180deg, var(--accent), var(--accent2));
+        border-radius: 16px 0 0 16px;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+
+    .service-card:hover::before {
+        opacity: 1;
+    }
+
+    .service-image-wrap {
+        width: 180px;
+        min-height: 180px;
+        background: var(--surface2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        padding: 20px;
+        border-right: 1px solid var(--border);
+    }
+
+    .service-image-wrap img {
+        width: 120px;
+        height: 120px;
+        object-fit: contain;
+        transition: transform 0.3s;
+    }
+
+    .service-card:hover .service-image-wrap img {
+        transform: scale(1.08);
+    }
+
+    .service-info {
+        flex: 1;
+        padding: 22px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .service-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+    }
+
+    .service-name {
+        font-family: var(--font-head);
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    .popular-badge {
+        background: var(--warning);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .service-desc {
+        font-size: 14px;
+        color: #555;
+        line-height: 1.6;
+        margin-bottom: 14px;
+    }
+
+    .tag-list {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    .tag {
+        background: var(--surface2);
+        color: var(--accent);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid var(--border);
+    }
+
+    .service-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+    }
+
+    .service-availability {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--success);
+        font-weight: 600;
+    }
+
+    .avail-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--success);
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        50% {
+            opacity: 0.5;
+            transform: scale(1.3);
+        }
+    }
+
+    .book-btn {
+        padding: 10px 26px;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        color: white;
+        border: none;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 700;
+        font-family: var(--font-body);
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(30, 136, 229, 0.3);
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .book-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(30, 136, 229, 0.4);
+    }
+
+    /* ===== GRID VIEW CARD ===== */
+    .services-grid.grid-view .service-card {
+        flex-direction: column;
+    }
+
+    .services-grid.grid-view .service-image-wrap {
+        width: 100%;
+        min-height: 160px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .services-grid.grid-view .service-info {
+        padding: 18px 20px;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: var(--surface);
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        grid-column: 1 / -1;
+    }
+
+    .empty-state .empty-icon {
+        font-size: 56px;
+        margin-bottom: 14px;
+    }
+
+    .empty-state h3 {
+        font-family: var(--font-head);
+        font-size: 20px;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        font-size: 14px;
+    }
+
+    .back-to-services {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 10px 25px;
+        background: var(--accent);
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .filter-section {
+            padding: 12px 20px;
+            top: 100px;
+        }
+
+        .filter-search-wrap {
+            min-width: 100%;
+        }
+
+        .back-button-container {
+            padding: 15px 20px 0 20px;
+            text-align: right;
+        }
+
+        .services-main {
+            padding: 20px;
+        }
+
+        .service-card {
+            flex-direction: column;
+        }
+
+        .service-image-wrap {
+            width: 100%;
+            border-right: none;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .service-info {
+            padding: 18px;
+        }
+
+        .service-top {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .service-bottom {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .book-btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+
+<!-- FILTER BAR -->
+<div class="filter-section">
+    <a href="{% url 'services' %}" class="back-button">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+    <span class="filter-label">Filter:</span>
+    <div class="filter-chips">
+        <button class="filter-chip active" onclick="filterCategory('all', this)">🔷 All</button>
+        <button class="filter-chip" onclick="filterCategory('popular', this)">🔥 Popular</button>
+    </div>
+
+    <form autocomplete="off" style="margin:0;">
+        <div class="filter-search-wrap">
+            <span class="filter-search-icon">🔍</span>
+            <input type="text" class="filter-search-input" placeholder="Search services..." id="filterSearch"
+                autocomplete="off" onkeyup="searchServices(this.value)">
+        </div>
+    </form>
+
+    <select class="filter-sort" onchange="sortServices(this.value)">
+        <option value="default">Sort: Default</option>
+        <option value="name-asc">Name: A to Z</option>
+        <option value="name-desc">Name: Z to A</option>
+    </select>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="services-main">
+    <div class="results-bar">
+        <div class="results-count">
+            Showing <strong id="resultCount">{{ subcategories|length }}</strong> {{ category_display }} services
+        </div>
+        <div class="view-toggle">
+            <button class="view-btn active" onclick="setView('list', this)" title="List View">☰</button>
+            <button class="view-btn" onclick="setView('grid', this)" title="Grid View">⊞</button>
+        </div>
+    </div>
+
+    <div class="services-grid" id="servicesGrid">
+        {% for sub in subcategories %}
+        <div class="service-card" data-category="all" data-name="{{ sub.name|lower }}"
+            data-popular="{% if sub.is_popular %}true{% else %}false{% endif %}">
+            <div class="service-image-wrap">
+                {% if sub.image_data %}
+                <img src="data:{{ sub.image_type }};base64,{{ sub.image_data|to_base64 }}" alt="{{ sub.name }}"
+                    onerror="this.src='https://placehold.co/120?text={{ sub.name|slice:':2' }}'">
+                {% else %}
+                <img src="https://placehold.co/120?text={{ sub.name|slice:':2' }}" alt="{{ sub.name }}">
+                {% endif %}
+            </div>
+            <div class="service-info">
+                <div class="service-top">
+                    <div class="service-name">{{ sub.name }}</div>
+                    {% if sub.is_popular %}
+                    <span class="popular-badge">🔥 Most Popular</span>
+                    {% endif %}
+                </div>
+                <p class="service-desc">
+                    Professional {{ sub.name }} service under {{ category_display }}. Reliable and expert help at your
+                    doorstep.
+                </p>
+                <div class="tag-list">
+                    <span class="tag">Professional</span>
+                    <span class="tag">Trusted</span>
+                    <span class="tag">Insured</span>
+                </div>
+                <div class="service-bottom">
+                    <div class="service-availability">
+                        <span class="avail-dot"></span> Available Now
+                    </div>
+                    <button class="book-btn"
+                        onclick="event.stopPropagation(); window.location.href='/booking/{{ sub.id }}/'">
+                        Book Now →
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <div class="empty-icon">🔧</div>
+            <h3>No Services Available</h3>
+            <p>Please check back later for {{ category_display }} services.</p>
+            <a href="{% url 'services' %}" class="back-to-services">View All Services →</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function setView(view, btn) {
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const grid = document.getElementById('servicesGrid');
+        if (view === 'grid') {
+            grid.classList.add('grid-view');
+        } else {
+            grid.classList.remove('grid-view');
+        }
+    }
+
+    function filterCategory(cat, btn) {
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+
+        const cards = document.querySelectorAll('.service-card');
+        let count = 0;
+
+        cards.forEach(card => {
+            let match = false;
+
+            if (cat === 'all') {
+                match = true;
+            } else if (cat === 'popular') {
+                match = card.dataset.popular === 'true';
+            }
+
+            card.style.display = match ? '' : 'none';
+            if (match) count++;
+        });
+
+        document.getElementById('resultCount').textContent = count;
+    }
+
+    function searchServices(query) {
+        query = query.toLowerCase().trim();
+        const cards = document.querySelectorAll('.service-card');
+        let count = 0;
+
+        cards.forEach(card => {
+            const name = (card.dataset.name || '').toLowerCase();
+            const match = name.includes(query);
+            card.style.display = match ? '' : 'none';
+            if (match) count++;
+        });
+
+        document.getElementById('resultCount').textContent = count;
+    }
+
+    function sortServices(value) {
+        const grid = document.getElementById('servicesGrid');
+        const cards = Array.from(grid.querySelectorAll('.service-card:not([style*="display: none"])'));
+
+        cards.sort((a, b) => {
+            if (value === 'name-asc') {
+                return a.dataset.name.localeCompare(b.dataset.name);
+            } else if (value === 'name-desc') {
+                return b.dataset.name.localeCompare(a.dataset.name);
+            }
+            return 0;
+        });
+
+        cards.forEach(card => grid.appendChild(card));
+    }
+
+    // Update result count initially
+    document.getElementById('resultCount').textContent = document.querySelectorAll('.service-card').length;
+</script>
+
+{% endblock %}

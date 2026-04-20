@@ -1,0 +1,648 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #f0f2f4;
+    }
+
+    /* ===== HERO SECTION WITH BACKGROUND IMAGE ===== */
+    .hero {
+        height: 75vh;
+        background-image: url("{% static 'images/home_page.png' %}");
+        background-size: cover;
+        background-position: top center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        position: relative;
+        color: rgb(255, 255, 255);
+    }
+
+    /* Dark overlay */
+    .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    /* Text content */
+    .hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 850px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        text-align: center;
+        margin: 0 auto;
+    }
+
+    .hero h2 {
+        font-size: 40px;
+        margin-bottom: 10px;
+    }
+
+    .hero p {
+        font-size: 20px;
+    }
+
+    /* Hero Search Bar */
+    .hero-search {
+        position: relative;
+        z-index: 2;
+        margin-top: 30px;
+        background: white;
+        border-radius: 12px;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        flex-wrap: wrap;
+        width: 100%;
+        max-width: 800px;
+    }
+
+    .search-group {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 120px;
+    }
+
+    .search-group label {
+        font-size: 10px;
+        font-weight: 700;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 3px;
+        text-align: left;
+    }
+
+    .search-group select,
+    .search-group input[type="date"] {
+        border: none;
+        outline: none;
+        font-size: 14px;
+        font-family: 'Poppins', sans-serif;
+        color: #333;
+        background: transparent;
+        cursor: pointer;
+        width: 100%;
+        padding: 5px 0;
+    }
+
+    .search-divider {
+        width: 1px;
+        height: 35px;
+        background-color: #e0e0e0;
+    }
+
+    .search-btn {
+        background-color: #1e88e5;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        transition: background-color 0.3s, transform 0.2s;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .search-btn:hover {
+        background-color: #1565c0;
+        transform: scale(1.03);
+    }
+
+    .search-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: white;
+    }
+
+    /* ===== SERVICES SECTION WITH RIGHT TO LEFT ANIMATION ===== */
+    .services-slider {
+        padding: 60px 40px;
+        background-color: #f4f6f8;
+        text-align: center;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .service-section-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .service-section-header h2 {
+        font-size: 36px;
+        font-weight: 700;
+        color: #1e88e5;
+        text-align: center;
+        margin-bottom: 20px;
+        position: relative;
+        padding-bottom: 15px;
+    }
+
+    .service-section-header h2::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 3px;
+        background: #328bd9;
+        border-radius: 2px;
+    }
+
+    .service-section-header p {
+        font-size: 18px;
+        color: #666;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+
+
+    .view-all {
+        text-decoration: none;
+        background: #1565c0;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        font-size: 14px;
+        transition: background 0.3s;
+    }
+
+    .view-all:hover {
+        background: #0d4b8a;
+    }
+
+    /* Slider Container - Hides overflow */
+    .slider-container {
+        overflow: hidden;
+        width: 100%;
+        position: relative;
+    }
+
+    /* Slider Track - Contains all cards */
+    .slider-track {
+        display: flex;
+        gap: 25px;
+        animation: scrollRightToLeft 20s linear infinite;
+        width: max-content;
+    }
+
+    /* Pause animation on hover */
+    .slider-container:hover .slider-track {
+        animation-play-state: paused;
+    }
+
+    /* Service Cards */
+    .service-card {
+        background-color: white;
+        padding: 25px;
+        border-radius: 12px;
+        text-align: center;
+        flex-shrink: 0;
+        width: 280px;
+        height: 350px;
+        border: 2px solid transparent;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        cursor: pointer;
+    }
+
+    .service-card:hover {
+        transform: translateY(-10px);
+        border-color: #1e88e5;
+        box-shadow: 0 18px 40px rgba(30, 136, 229, 0.3);
+    }
+
+    .service-card img {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        margin-bottom: 15px;
+    }
+
+    .service-card h3 {
+        margin: 15px 0 10px;
+        color: #333;
+        font-size: 20px;
+    }
+
+    .service-card p {
+        color: #666;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .service-card .btn-book {
+        background-color: #1e88e5;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        font-size: 14px;
+    }
+
+    .service-card .btn-book:hover {
+        background-color: #1565c0;
+        transform: scale(1.05);
+    }
+
+    .service-link {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+
+    /* Right to Left Animation Keyframes */
+    @keyframes scrollRightToLeft {
+        0% {
+            transform: translateX(0);
+        }
+
+        100% {
+            transform: translateX(-50%);
+        }
+    }
+
+    /* Duplicate cards for seamless infinite scroll */
+    .slider-track {
+        display: flex;
+        gap: 25px;
+        animation: scrollRightToLeft 25s linear infinite;
+    }
+
+    /* About Section */
+    .about {
+        padding: 80px 40px;
+        background-color: #f4f6f8;
+        display: flex;
+        justify-content: center;
+    }
+
+    .about-box {
+        background-color: white;
+        max-width: 800px;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        border-left: 6px solid #1e88e5;
+    }
+
+    .about-box h2 {
+        font-size: 32px;
+        margin-bottom: 20px;
+        color: #1e88e5;
+    }
+
+    .about-box p {
+        font-size: 18px;
+        color: #555;
+        line-height: 1.6;
+    }
+
+    /* Values Section */
+    .values {
+        padding: 60px 40px;
+        background-color: #ccddee;
+        text-align: center;
+    }
+
+    .values h2 {
+        font-size: 32px;
+        margin-bottom: 40px;
+    }
+
+    .values-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .value-card {
+        background-color: white;
+        border-radius: 12px;
+        text-align: center;
+        padding: 30px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .value-card:hover {
+        border-color: #1e88e5;
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(30, 136, 229, 0.3);
+    }
+
+    .value-card img,
+    .value-icon {
+        width: 120px;
+        height: 120px;
+        object-fit: contain;
+        margin-bottom: 15px;
+    }
+
+    .value-card h3 {
+        color: #1e88e5;
+        margin-bottom: 10px;
+        font-size: 22px;
+    }
+
+    .value-card p {
+        font-size: 14px;
+        color: #555;
+        line-height: 1.5;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .hero {
+            background-attachment: scroll;
+        }
+
+        .hero h2 {
+            font-size: 28px;
+        }
+
+        .hero p {
+            font-size: 16px;
+        }
+
+        .hero-search {
+            flex-direction: column;
+            gap: 12px;
+            padding: 20px;
+            width: 90%;
+        }
+
+        .search-divider {
+            display: none;
+        }
+
+        .search-group {
+            width: 100%;
+        }
+
+        .search-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+
+        /* On mobile, disable animation and show horizontal scroll */
+        .slider-track {
+            animation: none;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+        }
+
+        .service-card {
+            scroll-snap-align: start;
+        }
+
+        .slider-container {
+            overflow-x: auto;
+        }
+
+        .slider-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .values-container {
+            grid-template-columns: 1fr;
+        }
+
+        .about-box {
+            margin: 0 20px;
+        }
+    }
+
+    @media (min-width: 769px) and (max-width: 1024px) {
+        .service-card {
+            width: 260px;
+            height: 340px;
+        }
+
+        .service-card img {
+            width: 130px;
+            height: 130px;
+        }
+    }
+</style>
+
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="hero-content">
+        <h2>Book Trusted Home Services</h2>
+        <p>Electrician, Plumber, Carpenter & More at Your Doorstep</p>
+
+        <form action="/book/" method="GET" class="hero-search">
+            <div class="search-group">
+                <label>📍 Location</label>
+                <select name="location">
+                    <option value="">Select City</option>
+                    <option>Mumbai</option>
+                    <option>Delhi</option>
+                    <option>Bangalore</option>
+                    <option>Chennai</option>
+                    <option>Hyderabad</option>
+                    <option>Pune</option>
+                    <option>Kolkata</option>
+                </select>
+            </div>
+
+            <div class="search-divider"></div>
+
+            <div class="search-group">
+                <label>🔧 Service</label>
+                <select name="service">
+                    <option value="">Select Service</option>
+                    <option value="electrician">Electrician</option>
+                    <option value="plumber">Plumber</option>
+                    <option value="carpenter">Carpenter</option>
+                    <option value="painter">Painter</option>
+                    <option value="cleaner">Cleaner</option>
+                    <option value="ac-repair">AC Repair</option>
+                </select>
+            </div>
+
+            <div class="search-divider"></div>
+
+            <div class="search-group">
+                <label>📅 Date</label>
+                <input type="date" name="date">
+            </div>
+
+            <button type="submit" class="search-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16">
+                    <path
+                        d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+                </svg>
+                Search
+            </button>
+        </form>
+    </div>
+</section>
+
+<!-- SERVICES SECTION WITH RIGHT TO LEFT ANIMATION -->
+<section class="services-slider">
+    <div class="service-section-header">
+        <h2>Our Professional Services</h2>
+        <p>Choose from our wide range of trusted home services</p>
+    </div>
+    <div class="slider-container">
+        <div class="slider-track">
+            <!-- Original Set of Cards -->
+            <!-- Electrician -->
+            <a href="#" class="service-link">
+                <div class="service-card">
+                    <img src="{% static 'icon/electrician.png' %}" alt="Electrician">
+                    <h3>Electrician</h3>
+                    <p>Wiring, Fan, Light Repair</p>
+                    <span class="btn-book">Book Now →</span>
+                </div>
+            </a>
+
+            <!-- Plumber -->
+            <a href="#" class="service-link">
+                <div class="service-card">
+                    <img src="{% static 'icon/plumber.png' %}" alt="Plumber">
+                    <h3>Plumber</h3>
+                    <p>Leakage, Pipe, Bathroom Fix</p>
+                    <span class="btn-book">Book Now →</span>
+                </div>
+            </a>
+
+            <!-- Carpenter -->
+            <a href="#" class="service-link">
+                <div class="service-card">
+                    <img src="{% static 'icon/carpenter.png' %}" alt="Carpenter">
+                    <h3>Carpenter</h3>
+                    <p>Furniture Repair & Setup</p>
+                    <span class="btn-book">Book Now →</span>
+                </div>
+            </a>
+
+            <!-- Painter -->
+            <a href="#" class="service-link">
+                <div class="service-card">
+                    <img src="{% static 'icon/painter.png' %}" alt="Painter">
+                    <h3>Painter</h3>
+                    <p>House & Wall Painting</p>
+                    <span class="btn-book">Book Now →</span>
+                </div>
+            </a>
+
+            <!-- Cleaner -->
+            <a href="#" class="service-link">
+                <div class="service-card">
+                    <img src="{% static 'icon/cleaner.png' %}" alt="Cleaner">
+                    <h3>Cleaner</h3>
+                    <p>Home & Office Cleaning</p>
+                    <span class="btn-book">Book Now →</span>
+                </div>
+            </a>
+
+            <!-- AC Repair -->
+            <a href="#" class="service-link">
+                <div class="service-card">
+                    <img src="{% static 'icon/ac_repair.png' %}" alt="AC Repair">
+                    <h3>AC Repair</h3>
+                    <p>Servicing & Repair</p>
+                    <span class="btn-book">Book Now →</span>
+                </div>
+            </a>
+
+            <!-- Duplicate Set for Seamless Loop -->
+
+
+</section>
+
+<!-- ABOUT SECTION -->
+<section class="about">
+    <div class="about-box">
+        <h2>Our Goals</h2>
+        <p>
+            At Sahayak, our mission is to make home maintenance simple,
+            reliable, and trustworthy. From electricians to painters,
+            we ensure that professional services are just a click away.
+        </p>
+    </div>
+</section>
+
+<!-- VALUES SECTION -->
+<section class="values">
+    <h2>Our Core Values</h2>
+    <div class="values-container">
+        <div class="value-card">
+            <img src="{% static 'icon/Quality.png' %}" alt="Quality Icon" class="value-icon">
+            <h3>Quality</h3>
+            <p>We are committed to delivering high-quality services by connecting customers with skilled and trusted
+                professionals.</p>
+        </div>
+
+        <div class="value-card">
+            <img src="{% static 'icon/support.png' %}" alt="Integrity Icon" class="value-icon">
+            <h3>Integrity</h3>
+            <p>We believe in honesty and transparency in every service booking, pricing, and customer interaction.</p>
+        </div>
+
+        <div class="value-card">
+            <img src="{% static 'icon/respect.png' %}" alt="Respect Icon" class="value-icon">
+            <h3>Respect</h3>
+            <p>We treat our customers, service providers, and partners with dignity, fairness, and mutual respect.</p>
+        </div>
+
+        <div class="value-card">
+            <img src="{% static 'icon/diversity.png' %}" alt="Diversity Icon" class="value-icon">
+            <h3>Diversity</h3>
+            <p>We value diversity and inclusivity, creating equal opportunities for people from all backgrounds.</p>
+        </div>
+
+        <div class="value-card">
+            <img src="{% static 'icon/collaboration.png' %}" alt="Collaboration Icon" class="value-icon">
+            <h3>Collaboration</h3>
+            <p>We work closely with service providers and partners to deliver seamless and efficient services.</p>
+        </div>
+
+        <div class="value-card">
+            <img src="{% static 'icon/teamwork.png' %}" alt="Teamwork Icon" class="value-icon">
+            <h3>Teamwork</h3>
+            <p>We believe strong teamwork drives innovation, reliability, and continuous improvement.</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

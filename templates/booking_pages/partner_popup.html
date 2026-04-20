@@ -1,0 +1,686 @@
+{% load static %}
+
+<style>
+    /* Partner Popup Modal Styles */
+    .partner-modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(5px);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .partner-modal.open {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    .partner-modal-content {
+        background: white;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 700px;
+        max-height: 90vh;
+        overflow-y: auto;
+        position: relative;
+        animation: slideUp 0.3s ease;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    @keyframes slideUp {
+        from {
+            transform: translateY(50px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .partner-modal-header {
+        background: linear-gradient(135deg, #1e88e5, #1565c0);
+        color: white;
+        padding: 25px 30px;
+        border-radius: 20px 20px 0 0;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .partner-modal-header h2 {
+        margin: 0;
+        font-size: 24px;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .partner-modal-header p {
+        margin: 8px 0 0;
+        font-size: 14px;
+        opacity: 0.9;
+    }
+
+    .close-modal {
+        position: absolute;
+        right: 25px;
+        top: 25px;
+        font-size: 28px;
+        cursor: pointer;
+        color: white;
+        transition: transform 0.2s;
+    }
+
+    .close-modal:hover {
+        transform: rotate(90deg);
+    }
+
+    .partner-modal-body {
+        padding: 30px;
+    }
+
+    /* Partner Type Selector */
+    .partner-type-selector {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        background: #f4f6f8;
+        padding: 10px;
+        border-radius: 12px;
+    }
+
+    .type-btn {
+        flex: 1;
+        padding: 15px;
+        border: none;
+        background: white;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        transition: all 0.3s;
+        font-family: 'Poppins', sans-serif;
+        border: 2px solid transparent;
+    }
+
+    .type-btn.active {
+        background: linear-gradient(135deg, #1e88e5, #1565c0);
+        color: white;
+        box-shadow: 0 5px 15px rgba(30, 136, 229, 0.3);
+    }
+
+    .type-btn:not(.active):hover {
+        border-color: #1e88e5;
+        background: #eaf2fb;
+    }
+
+    /* Form Sections */
+    .form-section {
+        margin-bottom: 25px;
+        border-bottom: 1px solid #e0e0e0;
+        padding-bottom: 20px;
+    }
+
+    .form-section h3 {
+        font-size: 18px;
+        color: #1e88e5;
+        margin-bottom: 15px;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #555;
+        margin-bottom: 6px;
+    }
+
+    .form-group label .required {
+        color: #ef4444;
+        margin-left: 3px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1.5px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: 'DM Sans', sans-serif;
+        transition: all 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #1e88e5;
+        box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.1);
+    }
+
+    .file-upload {
+        border: 2px dashed #e0e0e0;
+        padding: 20px;
+        text-align: center;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .file-upload:hover {
+        border-color: #1e88e5;
+        background: #eaf2fb;
+    }
+
+    .file-upload input {
+        display: none;
+    }
+
+    .checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 8px;
+    }
+
+    .checkbox-group label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: normal;
+        cursor: pointer;
+    }
+
+    .checkbox-group input {
+        width: auto;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #1e88e5, #1565c0);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 20px;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(30, 136, 229, 0.3);
+    }
+
+    /* Hide sections by default */
+    .b2c-fields,
+    .b2b-fields {
+        display: none;
+    }
+
+    .b2c-fields.active,
+    .b2b-fields.active {
+        display: block;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .partner-modal-body {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div id="partnerModal" class="partner-modal">
+    <div class="partner-modal-content">
+        <div class="partner-modal-header">
+            <span class="close-modal" onclick="closePartnerModal()">&times;</span>
+            <h2>🤝 Become a Partner</h2>
+            <p>Join Sahayak and grow your business</p>
+        </div>
+        <div class="partner-modal-body">
+            <!-- Partner Type Selection -->
+            <div class="partner-type-selector">
+                <button type="button" class="type-btn active" onclick="selectPartnerType('b2c')">
+                    👤 Individual (B2C)
+                </button>
+                <button type="button" class="type-btn" onclick="selectPartnerType('b2b')">
+                    🏢 Business (B2B)
+                </button>
+            </div>
+
+            <form id="partnerForm" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="partner_type" id="partnerType" value="b2c">
+
+                <!-- ========== B2C FIELDS (Individual) ========== -->
+                <div id="b2cFields" class="b2c-fields active">
+                    <div class="form-section">
+                        <h3>📋 Personal Information</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Full Name <span class="required">*</span></label>
+                                <input type="text" name="full_name" placeholder="Enter your full name">
+                            </div>
+                            <div class="form-group">
+                                <label>Email <span class="required">*</span></label>
+                                <input type="email" name="email" placeholder="your@email.com">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Phone Number <span class="required">*</span></label>
+                                <input type="tel" name="phone" placeholder="10-digit mobile number">
+                            </div>
+                            <div class="form-group">
+                                <label>Date of Birth <span class="required">*</span></label>
+                                <input type="date" name="dob">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Gender <span class="required">*</span></label>
+                                <select name="gender">
+                                    <option value="">Select</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Profile Photo <span class="required">*</span></label>
+                                <div class="file-upload" onclick="document.getElementById('profilePhoto').click()">
+                                    📸 Click to upload photo
+                                    <input type="file" id="profilePhoto" name="profile_photo" accept="image/*">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>🔧 Professional Details</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Service Category <span class="required">*</span></label>
+                                <select name="service_category">
+                                    <option value="">Select</option>
+                                    <option value="electrician">⚡ Electrician</option>
+                                    <option value="plumber">🔧 Plumber</option>
+                                    <option value="carpenter">🪚 Carpenter</option>
+                                    <option value="painter">🎨 Painter</option>
+                                    <option value="cleaner">🧹 Cleaner</option>
+                                    <option value="ac_repair">❄️ AC Repair</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Years of Experience <span class="required">*</span></label>
+                                <input type="number" name="experience" placeholder="Years">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Specialization</label>
+                            <input type="text" name="specialization" placeholder="e.g., Wiring Expert, AC Specialist">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Service Area (Pincode) <span class="required">*</span></label>
+                                <input type="text" name="service_area" placeholder="Multiple pincodes, comma separated">
+                            </div>
+                            <div class="form-group">
+                                <label>Service Radius (km) <span class="required">*</span></label>
+                                <input type="number" name="service_radius" placeholder="Distance willing to travel">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>📄 Documents</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Aadhar Card <span class="required">*</span></label>
+                                <div class="file-upload" onclick="document.getElementById('aadhar').click()">
+                                    📄 Upload Aadhar
+                                    <input type="file" id="aadhar" name="aadhar" accept="image/*,.pdf">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>PAN Card <span class="required">*</span></label>
+                                <div class="file-upload" onclick="document.getElementById('pan').click()">
+                                    📄 Upload PAN
+                                    <input type="file" id="pan" name="pan" accept="image/*,.pdf">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Bank Account Details <span class="required">*</span></label>
+                            <input type="text" name="bank_details" placeholder="Account Number, IFSC Code">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>⏰ Work Details</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Working Hours</label>
+                                <input type="text" name="working_hours" placeholder="e.g., 9:00 AM - 6:00 PM">
+                            </div>
+                            <div class="form-group">
+                                <label>Available Days</label>
+                                <div class="checkbox-group">
+                                    <label><input type="checkbox" name="days" value="mon"> Mon</label>
+                                    <label><input type="checkbox" name="days" value="tue"> Tue</label>
+                                    <label><input type="checkbox" name="days" value="wed"> Wed</label>
+                                    <label><input type="checkbox" name="days" value="thu"> Thu</label>
+                                    <label><input type="checkbox" name="days" value="fri"> Fri</label>
+                                    <label><input type="checkbox" name="days" value="sat"> Sat</label>
+                                    <label><input type="checkbox" name="days" value="sun"> Sun</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Own Tools</label>
+                            <input type="text" name="own_tools" placeholder="List your tools">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>💰 Pricing</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Hourly Rate (₹) <span class="required">*</span></label>
+                                <input type="number" name="hourly_rate" placeholder="per hour">
+                            </div>
+                            <div class="form-group">
+                                <label>Visit Charges (₹)</label>
+                                <input type="number" name="visit_charges" placeholder="Minimum service charge">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== B2B FIELDS (Business) ========== -->
+                <div id="b2bFields" class="b2b-fields">
+                    <div class="form-section">
+                        <h3>🏢 Company Information</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Company Name <span class="required">*</span></label>
+                                <input type="text" name="company_name" placeholder="Registered business name">
+                            </div>
+                            <div class="form-group">
+                                <label>GST Number <span class="required">*</span></label>
+                                <input type="text" name="gst_number" placeholder="22AAAAA0000A1Z5">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Company Registration Number <span class="required">*</span></label>
+                                <input type="text" name="company_registration" placeholder="CIN/LLP/Partnership No">
+                            </div>
+                            <div class="form-group">
+                                <label>Year of Establishment <span class="required">*</span></label>
+                                <input type="number" name="year_established" placeholder="YYYY">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Company Type <span class="required">*</span></label>
+                                <select name="company_type">
+                                    <option value="">Select</option>
+                                    <option value="proprietorship">Proprietorship</option>
+                                    <option value="partnership">Partnership</option>
+                                    <option value="private_limited">Private Limited</option>
+                                    <option value="llp">LLP</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Company Email <span class="required">*</span></label>
+                                <input type="email" name="company_email" placeholder="official@company.com">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Company Phone <span class="required">*</span></label>
+                                <input type="tel" name="company_phone" placeholder="Landline/Mobile">
+                            </div>
+                            <div class="form-group">
+                                <label>Company Website</label>
+                                <input type="url" name="website" placeholder="www.company.com">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>👥 Business Details</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Total Employees <span class="required">*</span></label>
+                                <input type="number" name="total_employees" placeholder="Number of employees">
+                            </div>
+                            <div class="form-group">
+                                <label>Service Professionals <span class="required">*</span></label>
+                                <input type="number" name="service_professionals" placeholder="Technicians/Workers">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Service Categories <span class="required">*</span></label>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" name="business_categories" value="electrician"> ⚡
+                                    Electrician</label>
+                                <label><input type="checkbox" name="business_categories" value="plumber"> 🔧
+                                    Plumber</label>
+                                <label><input type="checkbox" name="business_categories" value="carpenter"> 🪚
+                                    Carpenter</label>
+                                <label><input type="checkbox" name="business_categories" value="painter"> 🎨
+                                    Painter</label>
+                                <label><input type="checkbox" name="business_categories" value="cleaner"> 🧹
+                                    Cleaner</label>
+                                <label><input type="checkbox" name="business_categories" value="ac_repair"> ❄️ AC
+                                    Repair</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Service Area (Cities/Pincodes) <span class="required">*</span></label>
+                            <textarea name="business_service_area" rows="2"
+                                placeholder="List cities or pincodes you serve"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Office Address <span class="required">*</span></label>
+                            <textarea name="office_address" rows="2"
+                                placeholder="Complete registered office address"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>👔 Authorized Person</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Name <span class="required">*</span></label>
+                                <input type="text" name="auth_person_name" placeholder="Authorized person name">
+                            </div>
+                            <div class="form-group">
+                                <label>Designation <span class="required">*</span></label>
+                                <input type="text" name="auth_designation" placeholder="Owner/Director/Manager">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Phone <span class="required">*</span></label>
+                                <input type="tel" name="auth_phone" placeholder="Contact number">
+                            </div>
+                            <div class="form-group">
+                                <label>Email <span class="required">*</span></label>
+                                <input type="email" name="auth_email" placeholder="Contact email">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>ID Proof (Aadhar/PAN) <span class="required">*</span></label>
+                            <div class="file-upload" onclick="document.getElementById('authIdProof').click()">
+                                📄 Upload ID Proof
+                                <input type="file" id="authIdProof" name="auth_id_proof" accept="image/*,.pdf">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>📑 Business Documents</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Company PAN <span class="required">*</span></label>
+                                <div class="file-upload" onclick="document.getElementById('companyPan').click()">
+                                    📄 Upload PAN Card
+                                    <input type="file" id="companyPan" name="company_pan" accept="image/*,.pdf">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>GST Certificate <span class="required">*</span></label>
+                                <div class="file-upload" onclick="document.getElementById('gstCert').click()">
+                                    📄 Upload GST Certificate
+                                    <input type="file" id="gstCert" name="gst_certificate" accept="image/*,.pdf">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Registration Certificate <span class="required">*</span></label>
+                                <div class="file-upload" onclick="document.getElementById('regCert').click()">
+                                    📄 Upload Registration
+                                    <input type="file" id="regCert" name="registration_cert" accept="image/*,.pdf">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Shop License <span class="required">*</span></label>
+                                <div class="file-upload" onclick="document.getElementById('shopLicense').click()">
+                                    📄 Upload License
+                                    <input type="file" id="shopLicense" name="shop_license" accept="image/*,.pdf">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Bank Account Details <span class="required">*</span></label>
+                            <input type="text" name="business_bank_details" placeholder="Account Number, IFSC Code">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>💰 Commercial Terms</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Preferred Commission (%)</label>
+                                <input type="number" name="preferred_commission" placeholder="10-25%">
+                            </div>
+                            <div class="form-group">
+                                <label>Payment Cycle</label>
+                                <select name="payment_cycle">
+                                    <option value="weekly">Weekly</option>
+                                    <option value="biweekly">Bi-weekly</option>
+                                    <option value="monthly">Monthly</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Minimum Job Commitment (Optional)</label>
+                            <input type="number" name="min_job_commitment" placeholder="Jobs per month">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Application →</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function selectPartnerType(type) {
+        // Update hidden field
+        document.getElementById('partnerType').value = type;
+
+        // Update button active states
+        document.querySelectorAll('.type-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.target.classList.add('active');
+
+        // Show/hide fields
+        const b2cFields = document.getElementById('b2cFields');
+        const b2bFields = document.getElementById('b2bFields');
+
+        if (type === 'b2c') {
+            b2cFields.classList.add('active');
+            b2bFields.classList.remove('active');
+        } else {
+            b2cFields.classList.remove('active');
+            b2bFields.classList.add('active');
+        }
+    }
+
+    function openPartnerModal() {
+        document.getElementById('partnerModal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closePartnerModal() {
+        document.getElementById('partnerModal').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    // Close modal on outside click
+    window.onclick = function (event) {
+        const modal = document.getElementById('partnerModal');
+        if (event.target === modal) {
+            closePartnerModal();
+        }
+    }
+
+    // Handle form submission
+    document.getElementById('partnerForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        alert('Application submitted successfully! We will contact you within 3-5 business days.');
+        closePartnerModal();
+        this.reset();
+    });
+    if (window.location.search.includes('showPartner=true')) {
+        setTimeout(function () {
+            openPartnerModal();
+        }, 500); // Small delay to ensure page is fully loaded
+        // Remove parameter from URL
+        history.replaceState({}, '', window.location.pathname);
+    }
+</script>

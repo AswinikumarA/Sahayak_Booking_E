@@ -1,0 +1,206 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Booking Confirmed | Sahayak{% endblock %}
+
+{% block content %}
+<style>
+    .success-wrapper {
+        max-width: 680px;
+        margin: 120px auto 60px;
+        padding: 0 20px;
+        text-align: center;
+    }
+
+    .success-icon {
+        font-size: 80px;
+        animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        margin-bottom: 20px;
+    }
+
+    @keyframes pop {
+        0% { transform: scale(0); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    .success-card {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        padding: 40px;
+        margin-top: 20px;
+    }
+
+    .success-card h1 {
+        color: #22c55e;
+        font-size: 28px;
+        margin-bottom: 8px;
+    }
+
+    .success-card p.subtitle {
+        color: #666;
+        font-size: 15px;
+        margin-bottom: 30px;
+    }
+
+    .booking-id-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #1e88e5, #1565c0);
+        color: white;
+        padding: 10px 28px;
+        border-radius: 50px;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 30px;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        text-align: left;
+        margin-bottom: 30px;
+    }
+
+    .detail-item {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 14px 18px;
+    }
+
+    .detail-item .label {
+        font-size: 12px;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+
+    .detail-item .value {
+        font-size: 15px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .total-highlight {
+        background: linear-gradient(135deg, #eaf2fb, #d4e8fc);
+        border: 1.5px solid #1e88e5;
+        border-radius: 12px;
+        padding: 16px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .total-highlight .total-label {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .total-highlight .total-value {
+        font-size: 22px;
+        font-weight: 800;
+        color: #1e88e5;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .btn-home {
+        background: linear-gradient(135deg, #1e88e5, #1565c0);
+        color: white;
+        padding: 13px 32px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 15px;
+        transition: all 0.3s;
+    }
+
+    .btn-home:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(30,136,229,0.4);
+        color: white;
+    }
+
+    .btn-bookings {
+        background: #f0f0f0;
+        color: #666;
+        padding: 13px 32px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 15px;
+        transition: all 0.3s;
+    }
+
+    .btn-bookings:hover {
+        background: #e0e0e0;
+        color: #333;
+    }
+
+    @media (max-width: 600px) {
+        .details-grid { grid-template-columns: 1fr; }
+        .success-card { padding: 25px 20px; }
+    }
+</style>
+
+<div class="success-wrapper">
+    <div class="success-icon">🎉</div>
+
+    <div class="success-card">
+        <h1>Booking Confirmed!</h1>
+        <p class="subtitle">Your service has been booked successfully. We'll send a confirmation to your email.</p>
+
+        {% if booking %}
+        <div class="booking-id-badge">{{ booking.booking_id }}</div>
+
+        <div class="details-grid">
+            <div class="detail-item">
+                <div class="label">Service</div>
+                <div class="value">{{ booking.service_name }}</div>
+            </div>
+            <div class="detail-item">
+                <div class="label">Plan</div>
+                <div class="value">{{ booking.plan_name }}</div>
+            </div>
+            <div class="detail-item">
+                <div class="label">Date</div>
+                <div class="value">{{ booking.preferred_date }}</div>
+            </div>
+            <div class="detail-item">
+                <div class="label">Time</div>
+                <div class="value">{{ booking.preferred_time }}</div>
+            </div>
+            <div class="detail-item">
+                <div class="label">Customer</div>
+                <div class="value">{{ booking.customer_name }}</div>
+            </div>
+            <div class="detail-item">
+                <div class="label">Phone</div>
+                <div class="value">{{ booking.customer_phone }}</div>
+            </div>
+        </div>
+
+        <div class="total-highlight">
+            <span class="total-label">💰 Total Amount (incl. GST)</span>
+            <span class="total-value">₹{{ booking.total_amount }}</span>
+        </div>
+        {% else %}
+        <p style="color:#ef4444;">Booking details not found. Please check your email for confirmation.</p>
+        {% endif %}
+
+        <div class="btn-group">
+            <a href="/" class="btn-home">🏠 Go to Home</a>
+            <a href="/my_bookings/" class="btn-bookings">📋 My Bookings</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
